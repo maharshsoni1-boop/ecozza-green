@@ -15,6 +15,7 @@ import {
   Sprout,
   Building2,
   MapPin,
+  Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { apiUrl } from '@/lib/api'
@@ -67,6 +68,7 @@ export function CheckoutDrawer({
 
   const [orderResult, setOrderResult] = useState<any>(null)
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false)
 
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0)
   const totalWeightKg = cart.reduce((acc, item) => acc + (item.weightKg || 1) * item.quantity, 0)
@@ -270,6 +272,7 @@ export function CheckoutDrawer({
           image: '/logo.png',
           order_id: rzpJson.data.razorpayOrderId,
           handler: async function (response: any) {
+            setIsVerifyingPayment(true)
             try {
               const verifyRes = await fetch(apiUrl('/api/razorpay/verify'), {
                 method: 'POST',
@@ -295,6 +298,7 @@ export function CheckoutDrawer({
             } catch (vErr: any) {
               alert(`Verification failed: ${vErr.message}`)
             } finally {
+              setIsVerifyingPayment(false)
               setIsPlacingOrder(false)
             }
           },
@@ -316,6 +320,7 @@ export function CheckoutDrawer({
         rzp.open()
       } else {
         // Simulated / development payment verification
+        setIsVerifyingPayment(true)
         const verifyRes = await fetch(apiUrl('/api/razorpay/verify'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -336,10 +341,12 @@ export function CheckoutDrawer({
         })
         setStep('success')
         onClearCart()
+        setIsVerifyingPayment(false)
         setIsPlacingOrder(false)
       }
     } catch (err: any) {
       alert(`Order placement error: ${err.message}`)
+      setIsVerifyingPayment(false)
       setIsPlacingOrder(false)
     }
   }
@@ -348,6 +355,24 @@ export function CheckoutDrawer({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-sm flex justify-end">
+      {isVerifyingPayment && (
+        <div className="fixed inset-0 z-[60] bg-white/95 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-white rounded-3xl border border-emerald-100 shadow-2xl p-8 text-center space-y-5">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
+              <Loader2 className="w-8 h-8 text-emerald-700 animate-spin" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-extrabold text-slate-900">Confirming Your Order...</h2>
+              <p className="text-sm text-slate-500">
+                Please wait while we verify your payment, generate your invoice, and register your shipment.
+              </p>
+            </div>
+            <div className="text-xs font-medium text-emerald-700 bg-emerald-50 py-2 px-3 rounded-xl border border-emerald-100">
+              Do not close or refresh this window
+            </div>
+          </div>
+        </div>
+      )}
       <div className="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col p-6 animate-in slide-in-from-right duration-300">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">

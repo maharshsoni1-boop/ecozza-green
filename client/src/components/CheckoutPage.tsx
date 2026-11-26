@@ -18,7 +18,7 @@ import {
   Lock,
   ExternalLink,
   Phone,
-  Sparkles,
+  Loader2,
   HelpCircle,
   Package,
 } from 'lucide-react'
@@ -67,6 +67,7 @@ export function CheckoutPage({
 
   // Processing & Confirmation
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const [isVerifyingPayment, setIsVerifyingPayment] = useState(false)
   const [orderResult, setOrderResult] = useState<any>(null)
 
   // Weight & Amounts
@@ -259,6 +260,7 @@ export function CheckoutPage({
           image: '/logo.png',
           order_id: rzpJson.data.razorpayOrderId,
           handler: async function (response: any) {
+            setIsVerifyingPayment(true)
             try {
               const verifyRes = await fetch(apiUrl('/api/razorpay/verify'), {
                 method: 'POST',
@@ -284,6 +286,7 @@ export function CheckoutPage({
             } catch (vErr: any) {
               alert(`Verification failed: ${vErr.message}`)
             } finally {
+              setIsVerifyingPayment(false)
               setIsPlacingOrder(false)
             }
           },
@@ -305,6 +308,7 @@ export function CheckoutPage({
         rzp.open()
       } else {
         // Fallback simulation
+        setIsVerifyingPayment(true)
         const verifyRes = await fetch(apiUrl('/api/razorpay/verify'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -327,12 +331,36 @@ export function CheckoutPage({
         })
         setCurrentStep('success')
         onClearCart()
+        setIsVerifyingPayment(false)
       }
     } catch (err: any) {
       alert(`Order placement failed: ${err.message}`)
     } finally {
+      setIsVerifyingPayment(false)
       setIsPlacingOrder(false)
     }
+  }
+
+  // POST-PAYMENT / ORDER CONFIRMATION LOADER SCREEN
+  if (isVerifyingPayment) {
+    return (
+      <div className="fixed inset-0 z-50 bg-white/95 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-3xl border border-emerald-100 shadow-2xl p-8 sm:p-10 text-center space-y-5">
+          <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto">
+            <Loader2 className="w-8 h-8 text-emerald-700 animate-spin" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl font-extrabold text-slate-900">Confirming Your Order...</h2>
+            <p className="text-sm text-slate-500">
+              Please wait while we verify your payment, generate your invoice, and register your shipment.
+            </p>
+          </div>
+          <div className="text-xs font-medium text-emerald-700 bg-emerald-50 py-2 px-3 rounded-xl border border-emerald-100">
+            Do not close or refresh this window
+          </div>
+        </div>
+      </div>
+    )
   }
 
   // SUCCESS SCREEN
