@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   FileCheck,
   Scale,
-  Sparkles,
+  Leaf,
   PhoneCall,
   Calculator,
   ChevronRight,
@@ -310,7 +310,7 @@ export function ProductDetail({
             {/* Bottom Floating Feature Pill */}
             <div className="absolute bottom-4 left-4 right-4 z-10 bg-slate-950/75 backdrop-blur-md text-white text-xs p-3 rounded-xl border border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Leaf className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="font-medium text-emerald-100 text-[11px] sm:text-xs">
                   100% Organic Pyrolyzed Biomass Carbon Matrix
                 </span>
@@ -355,7 +355,7 @@ export function ProductDetail({
               <div className="text-[10px] text-slate-500">Government Compliant</div>
             </div>
             <div className="bg-emerald-50/60 border border-emerald-100/80 p-3 rounded-xl text-center">
-              <Sparkles className="w-5 h-5 text-emerald-700 mx-auto mb-1" />
+              <Leaf className="w-5 h-5 text-emerald-700 mx-auto mb-1" />
               <div className="text-xs font-bold text-slate-900">&gt;70% Carbon</div>
               <div className="text-[10px] text-slate-500">NABL Verified Purity</div>
             </div>
@@ -721,7 +721,7 @@ export function ProductDetail({
               <span>Doorstep Delivery Across India</span>
             </div>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+              <Leaf className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>FCO Standard Soil Conditioner</span>
             </div>
             <div className="flex items-center gap-2">

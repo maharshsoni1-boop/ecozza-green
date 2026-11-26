@@ -1,9 +1,9 @@
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   ShoppingBag,
   CheckCircle2,
-  Sparkles,
+  Leaf,
   TrendingDown,
   PhoneCall,
   Truck,
@@ -77,10 +77,48 @@ A carbon-rich, porous soil amendment that improves soil properties and creates a
 
 import { apiUrl } from '@/lib/api'
 
+type AppTab = 'shop' | 'how-to-use' | 'track' | 'b2b' | 'why' | 'about' | 'checkout'
+
+const TAB_TO_PATH: Record<AppTab, string> = {
+  shop: '/',
+  'how-to-use': '/how-to-apply',
+  track: '/track',
+  b2b: '/b2b',
+  why: '/why-biochar',
+  about: '/about',
+  checkout: '/checkout',
+}
+
+const PATH_TO_TAB: Record<string, AppTab> = {
+  '/': 'shop',
+  '/shop': 'shop',
+  '/how-to-apply': 'how-to-use',
+  '/how-to-use': 'how-to-use',
+  '/track': 'track',
+  '/b2b': 'b2b',
+  '/why-biochar': 'why',
+  '/why': 'why',
+  '/about': 'about',
+  '/checkout': 'checkout',
+}
+
+function getInitialTabFromUrl(): AppTab {
+  if (typeof window === 'undefined') return 'shop'
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
+  if (path.startsWith('/product/')) return 'shop'
+  return PATH_TO_TAB[path] || 'shop'
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'shop' | 'how-to-use' | 'track' | 'b2b' | 'why' | 'about' | 'checkout'>('shop')
+  const [activeTab, setActiveTab] = useState<AppTab>(getInitialTabFromUrl)
   const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS)
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(() => {
+    if (typeof window === 'undefined') return null
+    const path = window.location.pathname.replace(/\/+$/, '')
+    if (!path.startsWith('/product/')) return null
+    const slug = decodeURIComponent(path.replace('/product/', ''))
+    return MOCK_PRODUCTS.find((p) => p.slug === slug || p.id === slug) || null
+  })
   const [selectedVariants, setSelectedVariants] = useState<Record<string, ProductVariant>>({})
   const [cart, setCart] = useState<CartItem[]>([])
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
@@ -88,6 +126,41 @@ export default function App() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null)
   const [showInstallPrompt, setShowInstallPrompt] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const skipPushRef = useRef(false)
+
+  // Sync browser back/forward navigation with state
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace(/\/+$/, '') || '/'
+      skipPushRef.current = true
+      if (path.startsWith('/product/')) {
+        const slug = decodeURIComponent(path.replace('/product/', ''))
+        const matched = products.find((p) => p.slug === slug || p.id === slug) || null
+        setActiveTab('shop')
+        setSelectedProduct(matched)
+      } else {
+        setActiveTab(PATH_TO_TAB[path] || 'shop')
+        setSelectedProduct(null)
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [products])
+
+  // Sync state changes to browser URL
+  useEffect(() => {
+    if (skipPushRef.current) {
+      skipPushRef.current = false
+      return
+    }
+    const targetPath =
+      activeTab === 'shop' && selectedProduct
+        ? `/product/${encodeURIComponent(selectedProduct.slug || selectedProduct.id)}`
+        : TAB_TO_PATH[activeTab]
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath)
+    }
+  }, [activeTab, selectedProduct])
 
   // Listen for PWA Install Prompt
   useEffect(() => {
@@ -117,6 +190,12 @@ export default function App() {
       .then((json) => {
         if (json.data && json.data.length > 0) {
           setProducts(json.data)
+          const path = window.location.pathname.replace(/\/+$/, '')
+          if (path.startsWith('/product/')) {
+            const slug = decodeURIComponent(path.replace('/product/', ''))
+            const matched = json.data.find((p: Product) => p.slug === slug || p.id === slug)
+            if (matched) setSelectedProduct(matched)
+          }
         }
       })
       .catch(() => {})
@@ -207,7 +286,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-50/50 text-slate-900 flex flex-col font-sans">
       {/* Top Banner */}
       <div className="bg-emerald-950 text-emerald-200 text-xs py-2 px-4 text-center font-medium flex items-center justify-center gap-2">
-        <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+        <Leaf className="w-3.5 h-3.5 text-emerald-400" />
         <span>FCO Compliant 100% Organic Soil Carbon | Pan-India Doorstep Logistics via Shiprocket</span>
       </div>
 
@@ -413,7 +492,7 @@ export default function App() {
                 }}
                 className={`p-2.5 rounded-lg text-left flex items-center gap-2 ${activeTab === 'why' ? 'bg-emerald-50 text-emerald-900 font-bold' : 'hover:bg-slate-50'}`}
               >
-                <Sparkles className="w-4 h-4 text-emerald-600" />
+                <Leaf className="w-4 h-4 text-emerald-600" />
                 <span>Why Biochar?</span>
               </button>
               <button

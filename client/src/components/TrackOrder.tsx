@@ -43,7 +43,16 @@ export function TrackOrder() {
   }
 
   const steps = ['PLACED', 'PAID', 'PACKED', 'SHIPPED', 'DELIVERED']
-  const currentStepIdx = result ? steps.indexOf(result.orderStatus) : 0
+  const getStepIndex = (order: any): number => {
+    if (!order) return 0
+    const status = (order.orderStatus || '').toUpperCase()
+    if (status === 'DELIVERED') return 4
+    if (status === 'SHIPPED') return 3
+    if (status === 'PACKED') return 2
+    if (status === 'PAID' || status === 'CONFIRMED' || order.paymentStatus === 'PAID') return 1
+    return 0
+  }
+  const currentStepIdx = result ? getStepIndex(result) : 0
 
   return (
     <div className="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-10 border border-emerald-100 shadow-xl shadow-emerald-900/5">
@@ -108,12 +117,13 @@ export function TrackOrder() {
 
           {/* Stepper Progress */}
           <div className="py-6 px-4">
-            <div className="flex justify-between relative">
-              <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 -translate-y-1/2 z-0" />
-              <div
-                className="absolute top-1/2 left-0 h-1 bg-emerald-600 -translate-y-1/2 z-0 transition-all duration-500"
-                style={{ width: `${Math.max(0, (currentStepIdx / (steps.length - 1)) * 100)}%` }}
-              />
+            <div className="relative flex justify-between items-start">
+              <div className="absolute top-[18px] left-[18px] right-[18px] h-1 bg-slate-200 -translate-y-1/2 z-0 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-emerald-600 transition-all duration-500 rounded-full"
+                  style={{ width: `${Math.max(0, (currentStepIdx / (steps.length - 1)) * 100)}%` }}
+                />
+              </div>
 
               {steps.map((st, idx) => {
                 const isPassed = idx <= currentStepIdx
