@@ -23,8 +23,8 @@ class ShiprocketShippingProvider implements ShippingProvider {
   private tokenExpiresAt: number = 0
 
   private async getToken(): Promise<string | null> {
-    const email = process.env.SHIPROCKET_EMAIL
-    const password = process.env.SHIPROCKET_PASSWORD
+    const email = process.env.SHIPROCKET_EMAIL || process.env.SHIPROCKET_API_USER
+    const password = process.env.SHIPROCKET_PASSWORD || process.env.SHIPROCKET_API_PASSWORD
 
     if (!email || !password) {
       console.warn('[Shiprocket] Missing SHIPROCKET_EMAIL or SHIPROCKET_PASSWORD')

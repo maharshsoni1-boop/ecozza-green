@@ -8,6 +8,7 @@ dotenv.config({ path: path.resolve(process.cwd(), 'server/.env') })
 
 import express from 'express'
 import cors from 'cors'
+import { requestLogger } from './middleware/logger.middleware.js'
 
 import productRoutes from './routes/product.routes.js'
 import authRoutes from './routes/auth.routes.js'
@@ -63,6 +64,7 @@ const corsOptions: cors.CorsOptions = {
 app.use(cors(corsOptions))
 app.options('*', cors(corsOptions))
 app.use(express.json())
+app.use(requestLogger)
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -74,25 +74,26 @@ async function main() {
     await prisma.systemSetting.create({ data: s });
   }
 
-  // 4. Products & Variants (Ecozza Green line)
-  // Product 1: Garden Grade Granules
+  // 4. Single Product: Biochar Soil Enhancer
   const p1 = await prisma.product.create({
     data: {
-      slug: "ecozza-green-garden-granules",
-      name: "Ecozza Green Biochar Soil Conditioner Granules - Garden Grade",
-      tagline: "Micro-porous granules designed for water & nutrient retention in pots and garden beds",
-      shortDescription: "Granular biochar soil conditioner blended from woodchar and treated organic matter. Holds moisture up to 3x longer in root zones.",
-      description: `### Pure Carbon Matrix for Thriving Roots
-Ecozza Green Garden Grade Granules are produced through controlled thermal carbonization of clean woody biomass, followed by biological charging. 
+      slug: "biochar-soil-enhancer",
+      name: "Biochar Soil Enhancer",
+      tagline: "A Carbon-Rich Soil Amendment for Healthier, Resilient Soil",
+      shortDescription: "Improves soil structure, enhances water retention, and supports healthy plant growth. Ideal for home gardens, potted plants & urban gardening.",
+      description: `### Biochar Soil Enhancer — Carbon-Rich Soil Amendment
+A carbon-rich, porous soil amendment that improves soil properties and creates a better growing environment for plants.
 
-#### Key Attributes:
-- **High Porosity:** Microscopic honeycomb pore structure acts as a permanent sponge for soil moisture.
-- **Nutrient Sponge:** Retains applied plant nutrients, reducing leaching during watering.
-- **Soil Aeration:** Prevents potting soil compaction, encouraging fibrous root expansion.
-- **Long-term Stability:** Biochar does not decompose rapidly like raw compost, providing structural soil improvement for years.
+#### Key Benefits:
+- **Improves Soil Structure:** Micro-porous carbon granules aerate soil and prevent compaction.
+- **Enhances Water & Nutrient Retention:** Holds moisture and nutrients in the root zone for longer.
+- **Supports Healthy Plant Growth:** Ideal for Potted Plants, Kitchen & Terrace Gardens, Nursery Seedlings, and Flowering Plants.
 
-*Notice: Ecozza Green is a soil conditioner, not a fertilizer. Use alongside your regular organic manures or plant nutrition routines.*`,
-      category: "Home & Garden",
+#### How to Use:
+1. **Add Water:** Take the required quantity of granules in a container and add water.
+2. **Mix Well:** Stir thoroughly to make a free-flowing mixture (slurry).
+3. **Apply Near Roots:** Apply the mixture gently around the root zone of the plant.`,
+      category: "Soil Conditioner",
       hsnCode: "31059090",
       gstRatePercentage: 5.0,
       isPublished: true,
@@ -100,123 +101,12 @@ Ecozza Green Garden Grade Granules are produced through controlled thermal carbo
       dosePerPotGrams: 100.0,
       dosePerTreeGrams: 500.0,
       images: JSON.stringify([
-        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?q=80&w=1200&auto=format&fit=crop"
+        "/images/biochar-soil-enhancer-front.jpg",
+        "/images/biochar-soil-enhancer-back.jpg"
       ]),
       variants: {
         create: [
-          { title: "5 kg Bag", weightKg: 5.0, price: 449, compareAtPrice: 549, sku: "EG-GARD-5KG", stockQuantity: 180, isBulkQuoteOnly: false },
-          { title: "10 kg Bag", weightKg: 10.0, price: 799, compareAtPrice: 999, sku: "EG-GARD-10KG", stockQuantity: 95, isBulkQuoteOnly: false },
-          { title: "25 kg Bag", weightKg: 25.0, price: 1749, compareAtPrice: 2199, sku: "EG-GARD-25KG", stockQuantity: 40, isBulkQuoteOnly: false },
-        ],
-      },
-    },
-    include: { variants: true },
-  });
-
-  // Product 2: Nursery Blend Granules
-  const p2 = await prisma.product.create({
-    data: {
-      slug: "ecozza-green-nursery-blend",
-      name: "Ecozza Green Nursery Blend Granules",
-      tagline: "Fine-calibrated granules engineered for sapling plugs, potting mixes and root media",
-      shortDescription: "Special 2-4mm granule size engineered for commercial nurseries, vegetative cuttings, and seedling media.",
-      description: `### Precision Medium for Commercial Nurseries
-Ecozza Green Nursery Blend is screened to a uniform 2-4mm granule size. It easily blends into cocopeat, vermiculite, or nursery soil mixes.
-
-#### Advantages for Nurseries:
-- **Reduces Damping-off Vulnerability:** Improves air-filled porosity while holding optimum water films.
-- **Root Network Density:** Root hairs readily penetrate biochar micropores, anchoring saplings firmly.
-- **Transplant Shock Mitigation:** Moisture buffering protects young root balls during transport.
-
-*Starting recommendation: Blend 5% to 8% by volume into your regular seedling media.*`,
-      category: "Nursery & Propagation",
-      hsnCode: "31059090",
-      gstRatePercentage: 5.0,
-      isPublished: true,
-      scoopSizeGrams: 50.0,
-      dosePerPotGrams: 80.0,
-      dosePerTreeGrams: 400.0,
-      images: JSON.stringify([
-        "https://images.unsplash.com/photo-1592417817098-8f3d6910985b?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=80&w=1200&auto=format&fit=crop"
-      ]),
-      variants: {
-        create: [
-          { title: "10 kg Bag", weightKg: 10.0, price: 849, compareAtPrice: 1049, sku: "EG-NURS-10KG", stockQuantity: 70, isBulkQuoteOnly: false },
-          { title: "25 kg Bag", weightKg: 25.0, price: 1899, compareAtPrice: 2399, sku: "EG-NURS-25KG", stockQuantity: 85, isBulkQuoteOnly: false },
-          { title: "1 Tonne Bulk Jumbo Bag", weightKg: 1000.0, price: 62000, compareAtPrice: 72000, sku: "EG-NURS-1T", stockQuantity: 6, isBulkQuoteOnly: true },
-        ],
-      },
-    },
-    include: { variants: true },
-  });
-
-  // Product 3: Orchard & Plantation Special
-  const p3 = await prisma.product.create({
-    data: {
-      slug: "ecozza-green-orchard-special",
-      name: "Ecozza Green Orchard & Plantation Special",
-      tagline: "Durable coarse granules for deep tree pits, drip-line trenches, and perennial groves",
-      shortDescription: "Coarse granules (3-6mm) for mango, citrus, guava, pomegranate, and fruit orchards. High resilience in deep soil pits.",
-      description: `### Permanent Root-Zone Moisture Reservoirs for Fruit Trees
-Ecozza Green Orchard Special is crafted specifically for perennial tree crops. Unlike raw organic inputs that break down in months, biochar provides permanent carbon structure in tree basins.
-
-#### Application Strategies:
-- **Planting Pits:** Mix with compost and topsoil at the base and sides of newly planted sapling pits.
-- **Established Orchards:** Trench along the active feeder root zone directly under the irrigation drip line.
-- **Arid Soil Conditioning:** Dramatically extends irrigation intervals in sandy or gravelly orchard soils.`,
-      category: "Orchards & Trees",
-      hsnCode: "31059090",
-      gstRatePercentage: 5.0,
-      isPublished: true,
-      scoopSizeGrams: 50.0,
-      dosePerPotGrams: 150.0,
-      dosePerTreeGrams: 1000.0,
-      images: JSON.stringify([
-        "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=80&w=1200&auto=format&fit=crop"
-      ]),
-      variants: {
-        create: [
-          { title: "25 kg Bag", weightKg: 25.0, price: 1699, compareAtPrice: 2099, sku: "EG-ORCH-25KG", stockQuantity: 110, isBulkQuoteOnly: false },
-          { title: "1 Tonne Bulk Jumbo Bag", weightKg: 1000.0, price: 58000, compareAtPrice: 68000, sku: "EG-ORCH-1T", stockQuantity: 8, isBulkQuoteOnly: true },
-        ],
-      },
-    },
-    include: { variants: true },
-  });
-
-  // Product 4: Commercial Farm Granules
-  const p4 = await prisma.product.create({
-    data: {
-      slug: "ecozza-green-farm-granules",
-      name: "Ecozza Green Field Farm Granules",
-      tagline: "High-volume granular conditioner for open-field crops, vegetable rows, and depleted soils",
-      shortDescription: "Cost-effective granular conditioner designed for field band application and broadacre soil conditioning.",
-      description: `### Scalable Soil Conditioning for Commercial Agriculture
-Ecozza Green Field Farm Granules offer commercial farmers an effective way to restore degraded soil organic carbon (SOC) and build water resilience.
-
-#### Key Crop Applications:
-- **Vegetables (Tomato, Chilli, Brinjal, Onion):** Band application along furrow or raised beds before transplanting.
-- **Pulses & Oilseeds:** Incorporate during land preparation to protect against dry spells.
-- **Sugarcane & Banana:** Apply along ratoon lines or furrow trenches.`,
-      category: "Commercial Farming",
-      hsnCode: "31059090",
-      gstRatePercentage: 5.0,
-      isPublished: true,
-      scoopSizeGrams: 50.0,
-      dosePerPotGrams: 100.0,
-      dosePerTreeGrams: 500.0,
-      images: JSON.stringify([
-        "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?q=80&w=1200&auto=format&fit=crop"
-      ]),
-      variants: {
-        create: [
-          { title: "25 kg Bag", weightKg: 25.0, price: 1599, compareAtPrice: 1999, sku: "EG-FARM-25KG", stockQuantity: 160, isBulkQuoteOnly: false },
-          { title: "1 Tonne Bulk Jumbo Bag", weightKg: 1000.0, price: 54000, compareAtPrice: 64000, sku: "EG-FARM-1T", stockQuantity: 15, isBulkQuoteOnly: true },
+          { title: "500 g Pouch", weightKg: 0.5, price: 199, compareAtPrice: 249, sku: "EG-BSE-500G", stockQuantity: 150, isBulkQuoteOnly: false },
         ],
       },
     },
@@ -333,9 +223,9 @@ Ecozza Green Field Farm Granules offer commercial farmers an effective way to re
   }
 
   // 8. Demo Orders (3 orders)
-  const garden10kgVariant = p1.variants.find((v) => v.weightKg === 10)!;
-  const nursery25kgVariant = p2.variants.find((v) => v.weightKg === 25)!;
-  const garden5kgVariant = p1.variants.find((v) => v.weightKg === 5)!;
+  const garden10kgVariant = p1.variants[0];
+  const nursery25kgVariant = p1.variants[0];
+  const garden5kgVariant = p1.variants[0];
 
   // Order 1: Delivered
   await prisma.order.create({
@@ -433,7 +323,7 @@ Ecozza Green Field Farm Granules offer commercial farmers an effective way to re
       orderItems: {
         create: {
           variantId: nursery25kgVariant.id,
-          productName: p2.name,
+          productName: p1.name,
           variantTitle: nursery25kgVariant.title,
           weightKg: nursery25kgVariant.weightKg,
           unitPrice: nursery25kgVariant.price,

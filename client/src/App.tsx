@@ -2,14 +2,10 @@
 import React, { useState, useEffect } from 'react'
 import {
   ShoppingBag,
-  Calculator,
-  ShieldCheck,
   CheckCircle2,
   Sparkles,
-  ArrowRight,
   TrendingDown,
   PhoneCall,
-  FileCheck,
   Truck,
   Building2,
   FileText,
@@ -25,9 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 
-import { DoseCalculator } from '@/components/DoseCalculator'
 import { TrackOrder } from '@/components/TrackOrder'
-import { LabReports } from '@/components/LabReports'
 import { B2BEnquiry } from '@/components/B2BEnquiry'
 import { WhyBiochar } from '@/components/WhyBiochar'
 import { HowToUse } from '@/components/HowToUse'
@@ -39,70 +33,44 @@ import { ProductDetail, type Product, type ProductVariant } from '@/components/P
 
 const MOCK_PRODUCTS: Product[] = [
   {
-    id: 'prod-1',
-    name: 'Ecozza Premium Organic Biochar',
-    slug: 'ecozza-premium-biochar',
+    id: 'prod-biochar-soil-enhancer',
+    name: 'Biochar Soil Enhancer',
+    slug: 'biochar-soil-enhancer',
     category: 'Soil Conditioner',
-    tagline: 'Micro-porous granules designed for water & nutrient retention in pots and garden beds',
-    shortDescription: 'High-surface area activated biochar for superior moisture retention & microbial aeration.',
-    description: `### Pure Carbon Matrix for Thriving Roots
-Ecozza Green Garden Grade Granules are produced through controlled thermal carbonization of clean woody biomass, followed by biological charging. 
+    tagline: 'A Carbon-Rich Soil Amendment for Healthier, Resilient Soil',
+    shortDescription:
+      'Improves soil structure, enhances water retention, and supports healthy plant growth. Ideal for home gardens, potted plants & urban gardening.',
+    description: `### Biochar Soil Enhancer — Carbon-Rich Soil Amendment
+A carbon-rich, porous soil amendment that improves soil properties and creates a better growing environment for plants.
 
-#### Key Attributes:
-- **High Porosity:** Microscopic honeycomb pore structure acts as a permanent sponge for soil moisture.
-- **Nutrient Sponge:** Retains applied plant nutrients, reducing leaching during watering.
-- **Soil Aeration:** Prevents potting soil compaction, encouraging fibrous root expansion.
-- **Long-term Stability:** Biochar does not decompose rapidly like raw compost, providing structural soil improvement for years.`,
+#### Key Benefits:
+- **Improves Soil Structure:** Micro-porous carbon granules aerate soil and prevent compaction.
+- **Enhances Water & Nutrient Retention:** Holds moisture and nutrients in the root zone for longer.
+- **Supports Healthy Plant Growth:** Ideal for Potted Plants, Kitchen & Terrace Gardens, Nursery Seedlings, and Flowering Plants.
+
+#### How to Use:
+1. **Add Water:** Take the required quantity of granules in a container and add water.
+2. **Mix Well:** Stir thoroughly to make a free-flowing mixture (slurry).
+3. **Apply Near Roots:** Apply the mixture gently around the root zone of the plant.`,
     hsnCode: '31059090',
     gstRatePercentage: 5,
     scoopSizeGrams: 50,
     dosePerPotGrams: 100,
     dosePerTreeGrams: 500,
-    imagesList: ['/images/product-biochar.jpg'],
-    variants: [
-      { id: 'v1', title: '5 kg Bag', weightKg: 5, price: 499, compareAtPrice: 599, stockQuantity: 180, sku: 'EG-GARD-5KG' },
-      { id: 'v2', title: '10 kg Pack', weightKg: 10, price: 899, compareAtPrice: 1199, stockQuantity: 95, sku: 'EG-GARD-10KG' },
-      { id: 'v3', title: '25 kg Farm Sack', weightKg: 25, price: 1899, compareAtPrice: 2499, stockQuantity: 40, sku: 'EG-GARD-25KG' },
+    imagesList: [
+      '/images/biochar-soil-enhancer-front.jpg',
+      '/images/biochar-soil-enhancer-back.jpg',
     ],
-  },
-  {
-    id: 'prod-2',
-    name: 'Ecozza Microbe-Inoculated Biochar',
-    slug: 'ecozza-inoculated-biochar',
-    category: 'Bio-Fertilizer Enriched',
-    tagline: 'Pre-charged with mycorrhizae and beneficial indigenous soil bacteria',
-    shortDescription: 'Pre-charged with mycorrhizae and beneficial indigenous soil bacteria for immediate rooting power.',
-    description: `### Bio-Charged Microbial Inoculated Carbon
-Pre-activated with beneficial mycorrhizal fungi strains and rhizosphere bacteria. Eliminates initial nutrient tie-up and kickstarts living biology immediately upon soil blending.`,
-    hsnCode: '31059090',
-    gstRatePercentage: 5,
-    scoopSizeGrams: 50,
-    dosePerPotGrams: 80,
-    dosePerTreeGrams: 400,
-    imagesList: ['/images/product-inoculated.jpg'],
     variants: [
-      { id: 'v4', title: '5 kg Enriched Bag', weightKg: 5, price: 649, compareAtPrice: 799, stockQuantity: 70, sku: 'EG-NURS-10KG' },
-      { id: 'v5', title: '15 kg Orchard Pack', weightKg: 15, price: 1699, compareAtPrice: 2199, stockQuantity: 85, sku: 'EG-NURS-25KG' },
-    ],
-  },
-  {
-    id: 'prod-3',
-    name: 'Ecozza Urban Green Potting Mix',
-    slug: 'ecozza-urban-potting-mix',
-    category: 'Nursery & Terrace',
-    tagline: 'Ready-to-use potting blend with 20% carbon matrix for terrace gardens',
-    shortDescription: 'Ready-to-use potting blend with 20% carbon matrix for terrace gardens, indoor plants & bonsai.',
-    description: `### Premium Urban Potting Blend
-Designed for container plants, elevated garden beds, indoor tropicals, and rooftop planters. Maintains aeration, prevents root rot, and buffers high midday temperatures.`,
-    hsnCode: '31059090',
-    gstRatePercentage: 5,
-    scoopSizeGrams: 50,
-    dosePerPotGrams: 150,
-    dosePerTreeGrams: 1000,
-    imagesList: ['/images/product-potting.jpg'],
-    variants: [
-      { id: 'v6', title: '3 kg Pouch', weightKg: 3, price: 349, compareAtPrice: 420, stockQuantity: 160, sku: 'EG-FARM-25KG' },
-      { id: 'v7', title: '10 kg Sack', weightKg: 10, price: 799, compareAtPrice: 999, stockQuantity: 15, sku: 'EG-FARM-1T' },
+      {
+        id: 'v-bse-500g',
+        title: '500 g Pouch',
+        weightKg: 0.5,
+        price: 199,
+        compareAtPrice: 249,
+        stockQuantity: 150,
+        sku: 'EG-BSE-500G',
+      },
     ],
   },
 ]
@@ -110,7 +78,7 @@ Designed for container plants, elevated garden beds, indoor tropicals, and rooft
 import { apiUrl } from '@/lib/api'
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'shop' | 'calculator' | 'how-to-use' | 'track' | 'lab' | 'b2b' | 'why' | 'about' | 'checkout'>('shop')
+  const [activeTab, setActiveTab] = useState<'shop' | 'how-to-use' | 'track' | 'b2b' | 'why' | 'about' | 'checkout'>('shop')
   const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS)
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
   const [selectedVariants, setSelectedVariants] = useState<Record<string, ProductVariant>>({})
@@ -311,16 +279,6 @@ export default function App() {
             </button>
             <button
               onClick={() => {
-                setActiveTab('calculator')
-                setSelectedProduct(null)
-              }}
-              className={`flex items-center gap-1 hover:text-emerald-700 transition ${activeTab === 'calculator' ? 'text-emerald-800 font-bold' : ''}`}
-            >
-              <Calculator className="w-3.5 h-3.5 text-emerald-600" />
-              Dose Calculator
-            </button>
-            <button
-              onClick={() => {
                 setActiveTab('how-to-use')
                 setSelectedProduct(null)
               }}
@@ -328,16 +286,6 @@ export default function App() {
             >
               <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
               How to Apply
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('lab')
-                setSelectedProduct(null)
-              }}
-              className={`flex items-center gap-1 hover:text-emerald-700 transition ${activeTab === 'lab' ? 'text-emerald-800 font-bold' : ''}`}
-            >
-              <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
-              Lab Reports
             </button>
             <button
               onClick={() => {
@@ -426,17 +374,6 @@ export default function App() {
               </button>
               <button
                 onClick={() => {
-                  setActiveTab('calculator')
-                  setSelectedProduct(null)
-                  setIsMobileMenuOpen(false)
-                }}
-                className={`p-2.5 rounded-lg text-left flex items-center gap-2 ${activeTab === 'calculator' ? 'bg-emerald-50 text-emerald-900 font-bold' : 'hover:bg-slate-50'}`}
-              >
-                <Calculator className="w-4 h-4 text-emerald-600" />
-                <span>Dose Calculator</span>
-              </button>
-              <button
-                onClick={() => {
                   setActiveTab('track')
                   setSelectedProduct(null)
                   setIsMobileMenuOpen(false)
@@ -456,17 +393,6 @@ export default function App() {
               >
                 <BookOpen className="w-4 h-4 text-emerald-600" />
                 <span>How to Apply</span>
-              </button>
-              <button
-                onClick={() => {
-                  setActiveTab('lab')
-                  setSelectedProduct(null)
-                  setIsMobileMenuOpen(false)
-                }}
-                className={`p-2.5 rounded-lg text-left flex items-center gap-2 ${activeTab === 'lab' ? 'bg-emerald-50 text-emerald-900 font-bold' : 'hover:bg-slate-50'}`}
-              >
-                <FileCheck className="w-4 h-4 text-emerald-600" />
-                <span>Lab Reports</span>
               </button>
               <button
                 onClick={() => {
@@ -530,10 +456,6 @@ export default function App() {
                 setSelectedProduct(null)
               }}
               onSelectProduct={(p) => setSelectedProduct(p)}
-              onOpenCalculator={() => {
-                setSelectedProduct(null)
-                setActiveTab('calculator')
-              }}
               onOpenB2B={() => {
                 setSelectedProduct(null)
                 setActiveTab('b2b')
@@ -541,53 +463,7 @@ export default function App() {
               allProducts={products}
             />
           ) : (
-            <div className="space-y-16">
-              {/* Hero Section with biochar-hero image background */}
-              <section className="relative overflow-hidden rounded-3xl border border-emerald-100/50 shadow-sm">
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url('/images/biochar-hero.jpg')` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-r from-emerald-950/95 via-emerald-900/90 to-slate-950/80 backdrop-blur-[2px]" />
-
-                <div className="relative z-10 p-8 sm:p-14 text-white max-w-3xl">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-6 border border-emerald-400/30">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    FCO Certified & Certified NABL Lab Tested Batches
-                  </div>
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1]">
-                    Heal Your Soil with High-Purity <span className="text-emerald-400">Biochar</span>.
-                  </h1>
-                  <p className="mt-5 text-base sm:text-lg text-emerald-100/90 leading-relaxed font-normal">
-                    Retain 40% more moisture, unlock dormant fertilizer nutrients, and enrich your microbial root rhizosphere with certified organic biochar. Formulated for pots, orchards, and high-yield farms.
-                  </p>
-
-                  <div className="mt-8 flex flex-wrap gap-4 items-center">
-                    <Button
-                      size="lg"
-                      onClick={() => {
-                        document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth' })
-                      }}
-                      className="bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-700/25 px-8 font-bold"
-                    >
-                      Shop Biochar Bags <ArrowRight className="w-4 h-4 ml-2" />
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedProduct(null)
-                        setActiveTab('calculator')
-                      }}
-                      className="border-emerald-300/40 text-emerald-100 bg-white/10 hover:bg-white/20 font-bold backdrop-blur-sm"
-                    >
-                      <Calculator className="w-4 h-4 mr-2" />
-                      Estimate Quantity for My Land
-                    </Button>
-                  </div>
-                </div>
-              </section>
-
+            <div className="space-y-12">
               {/* Product Catalog Grid */}
               <section id="products-grid">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
@@ -596,14 +472,14 @@ export default function App() {
                       Certified Soil Conditioner
                     </Badge>
                     <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-                      Ecozza Soil Care Products
+                      Ecozza Soil Care
                     </h2>
                     <p className="text-slate-600 text-sm mt-1">
-                      Click any product to check live stock, inspect lab specs, and test delivery to your pincode.
+                      Click the product to check live stock, usage guide, and delivery availability for your pincode.
                     </p>
                   </div>
                   <span className="text-xs text-slate-500 font-medium">
-                    Showing {products.length} lab-tested products
+                    Showing {products.length} {products.length === 1 ? 'product' : 'products'}
                   </span>
                 </div>
 
@@ -635,7 +511,7 @@ export default function App() {
                                 {product.category}
                               </span>
                               <span className="text-[11px] font-semibold text-white bg-black/50 px-2 py-0.5 rounded-full backdrop-blur-md flex items-center gap-1 border border-white/20">
-                                <FileCheck className="w-3 h-3 text-emerald-400" /> FCO Tested
+                                <CheckCircle2 className="w-3 h-3 text-emerald-400" /> 500 g Pouch
                               </span>
                             </div>
                             <div className="absolute bottom-3 left-4 right-4 z-10">
@@ -744,21 +620,13 @@ export default function App() {
           )
         )}
 
-        {/* TAB 2: DOSE CALCULATOR */}
-        {activeTab === 'calculator' && (
-          <DoseCalculator onAddRecommended={addRecommendedToCart} />
-        )}
-
-        {/* TAB 3: HOW TO APPLY */}
+        {/* TAB 2: HOW TO APPLY */}
         {activeTab === 'how-to-use' && <HowToUse />}
 
-        {/* TAB 4: TRACK ORDER */}
+        {/* TAB 3: TRACK ORDER */}
         {activeTab === 'track' && <TrackOrder />}
 
-        {/* TAB 5: LAB REPORTS */}
-        {activeTab === 'lab' && <LabReports />}
-
-        {/* TAB 6: B2B BULK QUOTES */}
+        {/* TAB 4: B2B BULK QUOTES */}
         {activeTab === 'b2b' && <B2BEnquiry />}
 
         {/* TAB 7: WHY BIOCHAR */}
@@ -818,9 +686,7 @@ export default function App() {
             <h4 className="font-bold text-white text-xs uppercase tracking-wider mb-3">Quick Navigation</h4>
             <div className="flex flex-col space-y-1.5 text-xs text-slate-400">
               <button onClick={() => { setActiveTab('shop'); setSelectedProduct(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="text-left hover:text-white">Shop Catalog</button>
-              <button onClick={() => setActiveTab('calculator')} className="text-left hover:text-white">Dose Calculator</button>
               <button onClick={() => setActiveTab('how-to-use')} className="text-left hover:text-white">How to Apply Guide</button>
-              <button onClick={() => setActiveTab('lab')} className="text-left hover:text-white">Certified Lab Reports</button>
               <button onClick={() => setActiveTab('b2b')} className="text-left hover:text-white">B2B Bulk Quotes</button>
               <button onClick={() => setActiveTab('track')} className="text-left hover:text-white">Track Order</button>
             </div>
@@ -869,16 +735,16 @@ export default function App() {
 
           <button
             onClick={() => {
-              setActiveTab('calculator')
+              setActiveTab('how-to-use')
               setSelectedProduct(null)
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             className={`flex flex-col items-center gap-0.5 text-[10px] font-bold transition ${
-              activeTab === 'calculator' ? 'text-emerald-800' : 'text-slate-500 hover:text-slate-900'
+              activeTab === 'how-to-use' ? 'text-emerald-800' : 'text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Calculator className="w-5 h-5" />
-            <span>Dose Calc</span>
+            <BookOpen className="w-5 h-5" />
+            <span>How to Use</span>
           </button>
 
           <button

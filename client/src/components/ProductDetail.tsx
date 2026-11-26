@@ -65,7 +65,6 @@ interface ProductDetailProps {
   onAddToCart: (product: Product, variant: ProductVariant, quantity: number) => void
   onBuyNow: (product: Product, variant: ProductVariant, quantity: number) => void
   onSelectProduct?: (product: Product) => void
-  onOpenCalculator?: () => void
   onOpenB2B?: () => void
   allProducts?: Product[]
 }
@@ -76,7 +75,6 @@ export function ProductDetail({
   onAddToCart,
   onBuyNow,
   onSelectProduct,
-  onOpenCalculator,
   onOpenB2B,
   allProducts = [],
 }: ProductDetailProps) {
@@ -86,7 +84,7 @@ export function ProductDetail({
   )
   const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [quantity, setQuantity] = useState(1)
-  const [detailTab, setDetailTab] = useState<'overview' | 'dosage' | 'lab' | 'reviews'>('overview')
+  const [detailTab, setDetailTab] = useState<'overview' | 'dosage' | 'reviews'>('overview')
 
   // Pincode checker state
   const [pincode, setPincode] = useState('')
@@ -759,17 +757,6 @@ export function ProductDetail({
             Application Dosage & Rates
           </button>
           <button
-            onClick={() => setDetailTab('lab')}
-            className={`text-xs sm:text-sm font-bold pb-3 px-3 border-b-2 transition whitespace-nowrap flex items-center gap-1.5 ${
-              detailTab === 'lab'
-                ? 'border-emerald-600 text-emerald-950 font-extrabold'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <FileCheck className="w-3.5 h-3.5 text-emerald-600" />
-            Certified Lab Test Specs
-          </button>
-          <button
             onClick={() => setDetailTab('reviews')}
             className={`text-xs sm:text-sm font-bold pb-3 px-3 border-b-2 transition whitespace-nowrap ${
               detailTab === 'reviews'
@@ -854,79 +841,11 @@ export function ProductDetail({
                   <div className="text-[11px] text-slate-500 mt-1">measuring scoop included</div>
                 </div>
               </div>
-
-              <div className="mt-4 p-4 bg-emerald-50 rounded-xl border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold text-emerald-950">Need a customized dose for your farm or garden?</div>
-                  <div className="text-[11px] text-emerald-800">Use our interactive Dose Calculator to compute bags needed for your exact acreage or pot count.</div>
-                </div>
-                <Button
-                  onClick={onOpenCalculator}
-                  className="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shrink-0 rounded-xl"
-                >
-                  <Calculator className="w-3.5 h-3.5 mr-1.5" />
-                  Open Dose Calculator
-                </Button>
-              </div>
             </div>
           </div>
         )}
 
-        {/* Tab 3: Certified Lab Test Specs */}
-        {detailTab === 'lab' && (
-          <div className="py-6 space-y-6 max-w-4xl">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">Certified Batch Quality Standards</h3>
-                  <p className="text-xs text-slate-500">Every batch undergoes rigorous NABL-accredited laboratory spectrometry and physical characterization.</p>
-                </div>
-                <Badge className="bg-emerald-100 text-emerald-900 font-bold text-xs">
-                  FCO Compliant
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Fixed Carbon</div>
-                  <div className="text-xl font-black text-emerald-800 mt-1">
-                    {product.batchReports?.[0]?.carbonPercentage || 74.2}%
-                  </div>
-                  <div className="text-[10px] text-slate-400">&gt;70% standard</div>
-                </div>
-
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">pH Buffer</div>
-                  <div className="text-xl font-black text-emerald-800 mt-1">
-                    {product.batchReports?.[0]?.phValue || 7.8}
-                  </div>
-                  <div className="text-[10px] text-slate-400">Neutral-alkaline</div>
-                </div>
-
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Moisture Content</div>
-                  <div className="text-xl font-black text-emerald-800 mt-1">
-                    {product.batchReports?.[0]?.moisturePercentage || 7.5}%
-                  </div>
-                  <div className="text-[10px] text-slate-400">&lt;10% dry weight</div>
-                </div>
-
-                <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl text-center">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Granule Size</div>
-                  <div className="text-base font-black text-emerald-800 mt-1.5 truncate">
-                    {product.batchReports?.[0]?.granuleSizeMm || '2 - 5 mm'}
-                  </div>
-                  <div className="text-[10px] text-slate-400">Screened mesh</div>
-                </div>
-              </div>
-
-              <div className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between">
-                <span>Heavy Metals (Lead, Cadmium, Arsenic): <strong>Below detectable limits (NABL certified)</strong></span>
-                <span className="text-[11px] text-emerald-700 font-bold">100% Non-Toxic</span>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Tab 3: Reviews */}
 
         {/* Tab 4: Reviews */}
         {detailTab === 'reviews' && (
