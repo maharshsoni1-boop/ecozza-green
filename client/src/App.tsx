@@ -662,11 +662,6 @@ export default function App() {
                               <span className="text-2xl font-black text-slate-900">
                                 ₹{currentVariant?.price || 0}
                               </span>
-                              {currentVariant?.compareAtPrice && (
-                                <span className="text-sm line-through text-slate-400">
-                                  ₹{currentVariant.compareAtPrice}
-                                </span>
-                              )}
                               <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded ml-auto">
                                 Free Delivery
                               </span>
