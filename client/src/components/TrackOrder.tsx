@@ -156,7 +156,7 @@ export function TrackOrder() {
           {result.trackingNumber && (
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
               <div>
-                <span className="font-bold text-emerald-950 block">Dispatched with {result.carrierName || 'Shiprocket'}</span>
+                <span className="font-bold text-emerald-950 block">Dispatched with {result.carrierName || 'Courier Partner'}</span>
                 <span className="font-mono text-emerald-700">AWB: {result.trackingNumber}</span>
               </div>
               {result.trackingUrl && (

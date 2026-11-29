@@ -287,7 +287,7 @@ export default function App() {
       {/* Top Banner */}
       <div className="bg-emerald-950 text-emerald-200 text-xs py-2 px-4 text-center font-medium flex items-center justify-center gap-2">
         <Leaf className="w-3.5 h-3.5 text-emerald-400" />
-        <span>FCO Compliant 100% Organic Soil Carbon | Pan-India Doorstep Logistics via Shiprocket</span>
+        <span>FCO Compliant 100% Organic Soil Carbon | Pan-India Doorstep Delivery</span>
       </div>
 
       {/* PWA Install Notification Banner */}
@@ -668,7 +668,7 @@ export default function App() {
                                 </span>
                               )}
                               <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded ml-auto">
-                                Incl. 5% GST
+                                Free Delivery
                               </span>
                             </div>
                           </CardContent>

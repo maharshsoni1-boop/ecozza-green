@@ -17,7 +17,7 @@ const POLICIES: Record<
     subtitle: "How Ecozza Green handles your personal details, order delivery data, and cookie preferences.",
     content: [
       "1. Information We Collect: When you place an order or submit a B2B enquiry on Ecozza Green, we collect your name, mobile phone number, shipping address, email address, and optional GSTIN (for tax invoicing).",
-      "2. Purpose of Collection: Information is used strictly for processing order deliveries via logistics partners (Shiprocket), sending transaction updates via email/SMS, generating GST tax invoices, and responding to B2B bulk enquiries.",
+      "2. Purpose of Collection: Information is used strictly for processing order deliveries via logistics partners (Courier), sending transaction updates via email/SMS, generating GST tax invoices, and responding to B2B bulk enquiries.",
       "3. Payment Data Security: All online payments are handled directly by Razorpay through encrypted 256-bit SSL sessions. Ecozza Green does not store debit/credit card numbers or UPI PINs on its servers.",
       "4. Analytics and Cookies: We use functional session cookies to maintain your shopping cart and anonymous analytics (Google Analytics 4) to improve website usability. You can manage cookie preferences via our Cookie Consent banner.",
       "5. Contact Us: For any data deletion or privacy inquiries, contact care@ecozzagreen.in.",

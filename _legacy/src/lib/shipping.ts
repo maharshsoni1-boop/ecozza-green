@@ -42,7 +42,7 @@ export class MockShippingProvider implements ShippingProvider {
         serviceable: isServiceable,
         isCodAvailable,
         deliveryTatDays,
-        carrierName: "Shiprocket Express",
+        carrierName: "Courier Express",
       };
     }
 
@@ -65,7 +65,7 @@ export class MockShippingProvider implements ShippingProvider {
       serviceable: isServiceable,
       isCodAvailable,
       deliveryTatDays,
-      carrierName: "Shiprocket Surface",
+      carrierName: "Courier Surface",
     };
   }
 
@@ -73,16 +73,16 @@ export class MockShippingProvider implements ShippingProvider {
     orderNumber: string,
     _address: any
   ): Promise<{ trackingNumber: string; carrierName: string; trackingUrl: string }> {
-    // Generate simulated Shiprocket tracking number
+    // Generate simulated Courier tracking number
     const randomSuffix = Math.floor(100000 + Math.random() * 900000);
     const trackingNumber = `SR-GJ-${randomSuffix}`;
     return {
       trackingNumber,
-      carrierName: "Shiprocket / Blue Dart",
-      trackingUrl: `https://shiprocket.co/tracking/${trackingNumber}`,
+      carrierName: "Courier / Blue Dart",
+      trackingUrl: `https://track.example.com/${trackingNumber}`,
     };
   }
 }
 
-// Singleton provider instance (ready to switch to real Shiprocket provider via env)
+// Singleton provider instance (ready to switch to real Courier provider via env)
 export const shippingService: ShippingProvider = new MockShippingProvider();

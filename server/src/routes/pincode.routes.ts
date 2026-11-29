@@ -1,8 +1,35 @@
 import { Router, Request, Response } from 'express'
 import { prisma } from '../lib/prisma.js'
-import { shippingService } from '../lib/shipping.js'
+import { shippingService, getShippingRatesConfig, updateShippingRatesConfig } from '../lib/shipping.js'
 
 const router = Router()
+
+// GET /api/pincode/rates/config - Fetch Zone + Weight delivery rates (Admin)
+router.get('/rates/config', async (_req: Request, res: Response) => {
+  try {
+    const config = await getShippingRatesConfig()
+    res.json({ success: true, data: config })
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: 'Failed to load delivery rates', details: err.message })
+  }
+})
+
+// PUT /api/pincode/rates/config - Update Zone + Weight delivery rates (Admin)
+router.put('/rates/config', async (req: Request, res: Response) => {
+  try {
+    const { freeShippingThreshold, zones } = req.body
+    if (!zones || !zones.A || !zones.B || !zones.C || !zones.D) {
+      return res.status(400).json({ success: false, error: 'All 4 zones (A, B, C, D) are required' })
+    }
+    const saved = await updateShippingRatesConfig({
+      freeShippingThreshold: Number(freeShippingThreshold) || 0,
+      zones,
+    })
+    res.json({ success: true, data: saved })
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: 'Failed to save delivery rates', details: err.message })
+  }
+})
 
 // GET /api/pincode/:pincode?weightKg=5&subtotal=1000
 router.get('/:pincode', async (req: Request, res: Response) => {

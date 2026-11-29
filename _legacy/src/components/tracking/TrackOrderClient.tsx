@@ -156,7 +156,7 @@ export function TrackOrderClient({ initialQuery }: { initialQuery?: string }) {
             <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#EFEBE1] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
               <div className="space-y-0.5">
                 <div className="font-bold text-[#121614]">
-                  Courier: {result.carrierName || "Shiprocket"}
+                  Courier: {result.carrierName || "Courier"}
                 </div>
                 <div className="text-[#58635B]">
                   Tracking AWB: <strong className="text-[#121614]">{result.trackingNumber}</strong>

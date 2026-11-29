@@ -13,7 +13,7 @@ export async function updateOrderStatusAction(
     const data: any = { orderStatus: newStatus };
     if (trackingNumber) {
       data.trackingNumber = trackingNumber.trim();
-      data.trackingUrl = `https://shiprocket.co/tracking/${trackingNumber.trim()}`;
+      data.trackingUrl = `https://track.example.com/${trackingNumber.trim()}`;
     }
     if (carrierName) {
       data.carrierName = carrierName.trim();

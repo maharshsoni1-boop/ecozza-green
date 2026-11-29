@@ -184,8 +184,8 @@ export function ProductDetail({
           state: 'India',
           isServiceable: true,
           deliveryTatDays: 3,
-          shippingFee: 99,
-          carrierName: 'Shiprocket Surface Express',
+          shippingFee: 75,
+          carrierName: 'Standard Courier Dispatch',
           message: 'Delivering to your area in approx. 3-4 business days.',
         })
       }
@@ -197,8 +197,8 @@ export function ProductDetail({
         state: 'India',
         isServiceable: true,
         deliveryTatDays: 4,
-        shippingFee: 99,
-        carrierName: 'Shiprocket Surface Express',
+        shippingFee: 75,
+        carrierName: 'Standard Courier Dispatch',
         message: 'Deliverable across India within 3-5 business days.',
       })
     } finally {
@@ -362,7 +362,7 @@ export function ProductDetail({
             <div className="bg-emerald-50/60 border border-emerald-100/80 p-3 rounded-xl text-center col-span-2 sm:col-span-1">
               <Truck className="w-5 h-5 text-emerald-700 mx-auto mb-1" />
               <div className="text-xs font-bold text-slate-900">All-India Dispatch</div>
-              <div className="text-[10px] text-slate-500">Live Shiprocket Rates</div>
+              <div className="text-[10px] text-slate-500">Zone &amp; Weight Rates</div>
             </div>
           </div>
         </div>
@@ -421,10 +421,10 @@ export function ProductDetail({
             </div>
             <div className="text-right">
               <span className="inline-block text-[11px] text-emerald-800 font-bold bg-white px-2.5 py-1 rounded-md border border-emerald-200/80 shadow-xs">
-                ✓ Inclusive of {product.gstRatePercentage || 5}% GST
+                ✓ Free Delivery Across India
               </span>
               <div className="text-[10px] text-slate-500 mt-1 font-medium">
-                Official Tax Invoice with HSN Code Provided
+                Direct Dispatch &amp; Order Tracking
               </div>
             </div>
           </div>
@@ -622,7 +622,7 @@ export function ProductDetail({
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Truck className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>Courier Partner: <strong>{pinResult.carrierName || 'Shiprocket Surface'}</strong></span>
+                        <span>Dispatch: <strong>{pinResult.carrierName || 'Standard Courier Dispatch'}</strong></span>
                       </div>
                     </div>
 

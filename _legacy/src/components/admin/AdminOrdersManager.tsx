@@ -204,7 +204,7 @@ export function AdminOrdersManager({ initialOrders }: { initialOrders: OrderReco
                       <button
                         onClick={() => {
                           const input = document.getElementById(`awb-${order.id}`) as HTMLInputElement;
-                          if (input) handleTrackingUpdate(order.id, input.value, "Shiprocket / Blue Dart");
+                          if (input) handleTrackingUpdate(order.id, input.value, "Courier / Blue Dart");
                         }}
                         className="px-3 py-1.5 rounded-lg bg-[#1E3A2B] text-white text-xs font-semibold hover:bg-[#2E6B47]"
                       >

@@ -216,7 +216,7 @@ export function Footer() {
               <span>Razorpay Verified UPI / Cards / COD</span>
             </span>
             <span>•</span>
-            <span>Shiprocket Logistics</span>
+            <span>Courier Logistics</span>
           </div>
         </div>
       </div>

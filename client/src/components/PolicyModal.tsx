@@ -9,7 +9,7 @@ const POLICIES: Record<PolicyKey, { title: string; subtitle: string; content: st
     subtitle: 'How Ecozza Green handles customer details, deliveries, and payment data.',
     content: [
       '1. Information We Collect: Name, mobile phone number, shipping address, email, and optional GSTIN (for tax invoicing).',
-      '2. Purpose of Collection: Information is used exclusively for order delivery via logistics partners (Shiprocket), sending transaction SMS/email updates, and generating GST invoices.',
+      '2. Purpose of Collection: Information is used exclusively for order delivery via authorized courier partners, sending transaction SMS/email updates, and generating GST invoices.',
       '3. Payment Data Security: All transactions are processed directly by Razorpay through encrypted 256-bit SSL sessions. Ecozza Green never stores card numbers or UPI PINs.',
       '4. Cookies: We use functional session cookies to store your cart contents and order preferences.',
     ],

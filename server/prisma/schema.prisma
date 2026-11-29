@@ -132,7 +132,7 @@ model Order {
   taxAmount         Float         // Computed 5% GST component
   totalAmount       Float         // Final payable in INR
   trackingNumber    String?
-  carrierName       String?       @default("Shiprocket")
+  carrierName       String?       @default("Courier")
   trackingUrl       String?
   invoiceNumber     String?       @unique // e.g., "INV-2026-0042"
   orderItems        OrderItem[]

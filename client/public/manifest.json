@@ -1,7 +1,7 @@
 {
   "name": "Ecozza Green - Biochar Soil Conditioner",
   "short_name": "Ecozza Green",
-  "description": "FCO-compliant organic biochar soil conditioner with live Shiprocket doorstep logistics across India.",
+  "description": "FCO-compliant organic biochar soil conditioner with live Courier doorstep logistics across India.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",
@@ -40,7 +40,7 @@
     {
       "name": "Track Order",
       "short_name": "Track",
-      "description": "Track live Shiprocket courier shipment",
+      "description": "Track live Courier courier shipment",
       "url": "/?tab=track",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     },

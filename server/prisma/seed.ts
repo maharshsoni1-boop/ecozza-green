@@ -262,8 +262,8 @@ A carbon-rich, porous soil amendment that improves soil properties and creates a
       taxAmount: 38.05, // 5% GST included
       totalAmount: 799,
       trackingNumber: "SR-GJ-9823101",
-      carrierName: "Shiprocket / Blue Dart",
-      trackingUrl: "https://shiprocket.co/tracking/SR-GJ-9823101",
+      carrierName: "Courier / Blue Dart",
+      trackingUrl: "https://Courier.co/tracking/SR-GJ-9823101",
       invoiceNumber: "INV-2026-0001",
       orderItems: {
         create: {
@@ -317,8 +317,8 @@ A carbon-rich, porous soil amendment that improves soil properties and creates a
       taxAmount: 180.86,
       totalAmount: 3798,
       trackingNumber: "SR-GJ-9823102",
-      carrierName: "Shiprocket / Delhivery",
-      trackingUrl: "https://shiprocket.co/tracking/SR-GJ-9823102",
+      carrierName: "Courier / Delhivery",
+      trackingUrl: "https://Courier.co/tracking/SR-GJ-9823102",
       invoiceNumber: "INV-2026-0002",
       orderItems: {
         create: {
@@ -367,7 +367,7 @@ A carbon-rich, porous soil amendment that improves soil properties and creates a
       taxAmount: 26.1,
       totalAmount: 548,
       trackingNumber: "SR-GJ-9823103",
-      carrierName: "Shiprocket / Shadowfax",
+      carrierName: "Courier / Shadowfax",
       invoiceNumber: "INV-2026-0003",
       orderItems: {
         create: {

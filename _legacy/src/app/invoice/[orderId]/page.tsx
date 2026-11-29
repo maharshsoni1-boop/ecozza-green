@@ -117,7 +117,7 @@ export default async function InvoicePage({ params }: InvoicePageProps) {
 
             <div className="text-right space-y-1 text-xs text-[#58635B]">
               <div><strong>Place of Supply:</strong> {shippingAddr.state}</div>
-              <div><strong>Carrier:</strong> {order.carrierName || "Shiprocket"}</div>
+              <div><strong>Carrier:</strong> {order.carrierName || "Courier"}</div>
               {order.trackingNumber && <div><strong>AWB Tracking:</strong> {order.trackingNumber}</div>}
               <div><strong>Total Weight:</strong> {totalWeight} kg</div>
             </div>

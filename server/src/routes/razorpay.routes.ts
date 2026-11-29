@@ -5,7 +5,6 @@ import {
   verifyRazorpaySignature,
   fetchRazorpayPaymentDetails,
 } from '../lib/razorpay.js'
-import { shippingService } from '../lib/shipping.js'
 
 const router = Router()
 
@@ -104,71 +103,23 @@ router.post('/verify', async (req: Request, res: Response) => {
 
     const invoiceNumber = `INV-${new Date().getFullYear()}-${order.orderNumber.replace(/[^0-9]/g, '').slice(-4)}`
 
-    // 2. Prepare order payload for Shiprocket creation
-    const orderForShipment = {
-      ...order,
-      customerPhone: verifiedPhone,
-      customerEmail: paymentDetails?.email || order.customerEmail,
-      shippingAddress: updatedShippingAddress,
-    }
-
-    // 3. Register shipment in Shiprocket
-    let shipmentData: any = null
-    try {
-      shipmentData = await shippingService.createShipment(orderForShipment)
-    } catch (shipErr: any) {
-      console.warn('[Shiprocket Initial Dispatch Warning]', shipErr.message)
-    }
-
-    const trackingNumber = shipmentData?.trackingNumber || null
-    const carrierName = shipmentData?.carrierName || 'Shiprocket Express'
-    const trackingUrl = shipmentData?.trackingUrl || (trackingNumber ? `https://shiprocket.co/tracking/${trackingNumber}` : null)
-    const orderStatus = trackingNumber ? 'CONFIRMED' : 'PAID'
-
-    // 4. Save payment and shipment in a single atomic database update
+    // 2. Mark order as PAID (admin manually books courier and attaches tracking link)
     const updated = await prisma.order.update({
       where: { id: order.id },
       data: {
         paymentStatus: 'PAID',
-        orderStatus,
+        orderStatus: 'PAID',
         customerPhone: verifiedPhone,
         customerEmail: paymentDetails?.email || order.customerEmail,
         shippingAddress: updatedShippingAddress,
         razorpayPaymentId,
         razorpaySignature: razorpaySignature || 'simulated_sig',
         invoiceNumber,
-        trackingNumber,
-        carrierName,
-        trackingUrl,
       },
       include: {
         orderItems: true,
       },
     })
-
-    // 5. Background retry if initial sync needed extra time
-    if (!trackingNumber) {
-      setTimeout(async () => {
-        try {
-          console.log(`[Background Shipment Dispatch] Retrying Shiprocket for order ${updated.orderNumber}...`)
-          const bgShipment = await shippingService.createShipment(updated)
-          if (bgShipment?.trackingNumber) {
-            await prisma.order.update({
-              where: { id: updated.id },
-              data: {
-                trackingNumber: bgShipment.trackingNumber,
-                carrierName: bgShipment.carrierName,
-                trackingUrl: bgShipment.trackingUrl,
-                orderStatus: 'CONFIRMED',
-              },
-            })
-            console.log(`[Background Shipment Dispatch] Success for order ${updated.orderNumber}: ${bgShipment.trackingNumber}`)
-          }
-        } catch (bgErr: any) {
-          console.error(`[Background Shipment Dispatch Error] ${updated.orderNumber}:`, bgErr.message)
-        }
-      }, 2500)
-    }
 
     res.json({
       success: true,
@@ -179,9 +130,9 @@ router.post('/verify', async (req: Request, res: Response) => {
         customerPhone: updated.customerPhone,
         phoneUpdatedFromPayment,
         status: updated.orderStatus,
-        trackingNumber,
-        carrierName,
-        trackingUrl,
+        trackingNumber: updated.trackingNumber,
+        carrierName: updated.carrierName,
+        trackingUrl: updated.trackingUrl,
       },
     })
   } catch (err: any) {

@@ -168,7 +168,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
       totalAmount,
       carrierName: shippingInfo.carrierName,
       trackingNumber: isCod ? `SR-GJ-${Math.floor(100000 + Math.random() * 900000)}` : null,
-      trackingUrl: isCod ? `https://shiprocket.co/tracking/SR-GJ-${Math.floor(100000 + Math.random() * 900000)}` : null,
+      trackingUrl: isCod ? `https://track.example.com/SR-GJ-${Math.floor(100000 + Math.random() * 900000)}` : null,
       orderItems: {
         create: orderItemsData,
       },
@@ -237,7 +237,7 @@ export async function confirmRazorpayPayment(data: {
       razorpayPaymentId: data.razorpayPaymentId,
       razorpaySignature: data.razorpaySignature,
       trackingNumber: randomTracking,
-      trackingUrl: `https://shiprocket.co/tracking/${randomTracking}`,
+      trackingUrl: `https://track.example.com/${randomTracking}`,
     },
   });
 

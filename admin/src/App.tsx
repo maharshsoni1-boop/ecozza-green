@@ -37,6 +37,7 @@ interface Order {
   paymentStatus: string
   trackingNumber?: string | null
   carrierName?: string | null
+  trackingUrl?: string | null
   shippingAddress: string
   createdAt: string
 }
@@ -95,7 +96,7 @@ interface Product {
 }
 
 export default function AdminApp() {
-  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'batches' | 'dose' | 'leads' | 'database'>('orders')
+  const [activeTab, setActiveTab] = useState<'orders' | 'products' | 'shipping' | 'batches' | 'dose' | 'leads' | 'database'>('orders')
 
   // Data states
   const [orders, setOrders] = useState<Order[]>([])
@@ -103,12 +104,47 @@ export default function AdminApp() {
   const [batches, setBatches] = useState<Batch[]>([])
   const [doseRules, setDoseRules] = useState<DoseRule[]>([])
   const [leads, setLeads] = useState<LeadEnquiry[]>([])
+  const [orderSearch, setOrderSearch] = useState('')
+  const [orderStatusFilter, setOrderStatusFilter] = useState('ALL')
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('ALL')
+  const [shippingConfig, setShippingConfig] = useState<any>({
+    freeShippingThreshold: 1499,
+    zones: {
+      A: { name: 'Zone A (Gujarat Local)', tatDays: 2, rate0_5Kg: 45, rate1Kg: 60, rate2Kg: 85, perExtraKg: 25 },
+      B: { name: 'Zone B (West & Neighboring)', tatDays: 3, rate0_5Kg: 60, rate1Kg: 80, rate2Kg: 115, perExtraKg: 35 },
+      C: { name: 'Zone C (National)', tatDays: 5, rate0_5Kg: 75, rate1Kg: 105, rate2Kg: 150, perExtraKg: 45 },
+      D: { name: 'Zone D (North-East, J&K & Islands)', tatDays: 7, rate0_5Kg: 110, rate1Kg: 150, rate2Kg: 210, perExtraKg: 60 },
+    },
+  })
+  const [savingShipping, setSavingShipping] = useState(false)
   const [loading, setLoading] = useState(false)
 
   // Modals
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
   const [isAddBatchOpen, setIsAddBatchOpen] = useState(false)
   const [isAddDoseOpen, setIsAddDoseOpen] = useState(false)
+  const [isAddProductOpen, setIsAddProductOpen] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null)
+  const [addVariantProductId, setAddVariantProductId] = useState<string | null>(null)
+  const [variantEdits, setVariantEdits] = useState<Record<string, { stockQuantity: string; price: string }>>({})
+
+  const [newProduct, setNewProduct] = useState({
+    name: '',
+    category: 'Soil Conditioner',
+    tagline: '',
+    shortDescription: '',
+    variantTitle: '500 g Pouch',
+    weightKg: '0.5',
+    price: '199',
+    stockQuantity: '100',
+  })
+
+  const [newVariant, setNewVariant] = useState({
+    title: '',
+    weightKg: '1',
+    price: '349',
+    stockQuantity: '50',
+  })
 
   // Forms
   const [newBatch, setNewBatch] = useState({
@@ -137,12 +173,13 @@ export default function AdminApp() {
   const loadData = async () => {
     setLoading(true)
     try {
-      const [ordRes, prodRes, batchRes, doseRes, leadsRes] = await Promise.all([
+      const [ordRes, prodRes, batchRes, doseRes, leadsRes, shipRes] = await Promise.all([
         fetch(apiUrl('/api/orders')).then((r) => r.json()).catch(() => ({})),
         fetch(apiUrl('/api/products')).then((r) => r.json()).catch(() => ({})),
         fetch(apiUrl('/api/batches?all=true')).then((r) => r.json()).catch(() => ({})),
         fetch(apiUrl('/api/dose/rules')).then((r) => r.json()).catch(() => ({})),
         fetch(apiUrl('/api/enquiries')).then((r) => r.json()).catch(() => ({})),
+        fetch(apiUrl('/api/pincode/rates/config')).then((r) => r.json()).catch(() => ({})),
       ])
 
       const isConnected = Boolean(ordRes.data || prodRes.data || batchRes.data)
@@ -153,6 +190,7 @@ export default function AdminApp() {
       if (batchRes.data) setBatches(batchRes.data)
       if (doseRes.data) setDoseRules(doseRes.data)
       if (leadsRes.data) setLeads(leadsRes.data)
+      if (shipRes.data) setShippingConfig(shipRes.data)
     } catch {
       setApiOnline(false)
     } finally {
@@ -206,7 +244,13 @@ export default function AdminApp() {
   }
 
   // Order Fulfillment Update
-  const updateOrderStatus = async (orderId: string, status: string, trackingNumber?: string) => {
+  const updateOrderStatus = async (
+    orderId: string,
+    status: string,
+    trackingNumber?: string,
+    carrierName?: string,
+    trackingUrl?: string
+  ) => {
     try {
       await fetch(apiUrl(`/api/orders/${orderId}/status`), {
         method: 'PATCH',
@@ -214,7 +258,8 @@ export default function AdminApp() {
         body: JSON.stringify({
           orderStatus: status,
           trackingNumber,
-          carrierName: trackingNumber ? 'Shiprocket Express' : undefined,
+          carrierName,
+          trackingUrl,
         }),
       })
       setSelectedOrder(null)
@@ -287,23 +332,99 @@ export default function AdminApp() {
     }
   }
 
-  // 1-Click Shiprocket AWB Generation
-  const handleShiprocketGenerate = async (orderId: string) => {
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault()
     try {
-      setLoading(true)
-      const res = await fetch(apiUrl(`/api/orders/${orderId}/shiprocket`), { method: 'POST' })
+      const res = await fetch(apiUrl('/api/products'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newProduct),
+      })
       const json = await res.json()
-      if (json.success) {
-        alert(json.message)
-        setSelectedOrder(null)
-        loadData()
-      } else {
-        alert(json.error || 'Failed to generate Shiprocket shipment')
-      }
+      if (!json.success) throw new Error(json.error)
+      setIsAddProductOpen(false)
+      setNewProduct({
+        name: '',
+        category: 'Soil Conditioner',
+        tagline: '',
+        shortDescription: '',
+        variantTitle: '500 g Pouch',
+        weightKg: '0.5',
+        price: '199',
+        stockQuantity: '100',
+      })
+      loadData()
+    } catch (err: any) {
+      alert(err.message || 'Failed to create product')
+    }
+  }
+
+  const handleUpdateProduct = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingProduct) return
+    try {
+      const res = await fetch(apiUrl(`/api/products/${editingProduct.id}`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: editingProduct.name,
+          category: editingProduct.category,
+          tagline: editingProduct.tagline,
+        }),
+      })
+      const json = await res.json()
+      if (!json.success) throw new Error(json.error)
+      setEditingProduct(null)
+      loadData()
+    } catch (err: any) {
+      alert(err.message || 'Failed to update product')
+    }
+  }
+
+  const handleDeleteProduct = async (productId: string) => {
+    if (!confirm('Are you sure you want to delete this product?')) return
+    try {
+      await fetch(apiUrl(`/api/products/${productId}`), { method: 'DELETE' })
+      loadData()
     } catch {
-      alert('Failed to connect to shipping service')
-    } finally {
-      setLoading(false)
+      alert('Failed to delete product')
+    }
+  }
+
+  const handleAddVariant = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!addVariantProductId) return
+    try {
+      const res = await fetch(apiUrl(`/api/products/${addVariantProductId}/variants`), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newVariant),
+      })
+      const json = await res.json()
+      if (!json.success) throw new Error(json.error)
+      setAddVariantProductId(null)
+      setNewVariant({ title: '', weightKg: '1', price: '349', stockQuantity: '50' })
+      loadData()
+    } catch (err: any) {
+      alert(err.message || 'Failed to add pack variant')
+    }
+  }
+
+  const handleSaveVariant = async (variantId: string, fallbackStock: number, fallbackPrice: number) => {
+    const edit = variantEdits[variantId]
+    const stockQuantity = edit ? Number(edit.stockQuantity) : fallbackStock
+    const price = edit ? Number(edit.price) : fallbackPrice
+    try {
+      const res = await fetch(apiUrl(`/api/products/variants/${variantId}`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ stockQuantity, price }),
+      })
+      const json = await res.json()
+      if (!json.success) throw new Error(json.error)
+      loadData()
+    } catch (err: any) {
+      alert(err.message || 'Failed to update inventory')
     }
   }
 
@@ -450,6 +571,17 @@ export default function AdminApp() {
             Products & Inventory ({products.length})
           </button>
           <button
+            onClick={() => setActiveTab('shipping')}
+            className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
+              activeTab === 'shipping'
+                ? 'border-emerald-600 text-emerald-800'
+                : 'border-transparent hover:text-slate-900'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            Delivery Rates
+          </button>
+          <button
             onClick={() => setActiveTab('batches')}
             className={`pb-3 px-4 flex items-center gap-2 border-b-2 transition whitespace-nowrap ${
               activeTab === 'batches'
@@ -505,12 +637,44 @@ export default function AdminApp() {
                     Live Customer Orders
                   </CardTitle>
                   <CardDescription className="text-xs text-slate-500 mt-0.5">
-                    Click any order to fulfill, assign Shiprocket AWB, or update delivery status
+                    Click any order to fulfill, attach courier tracking link, or update delivery status
                   </CardDescription>
                 </div>
                 <Button size="sm" variant="outline" onClick={loadData} className="text-xs">
                   Refresh Orders
                 </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 pt-3">
+                <input
+                  type="text"
+                  value={orderSearch}
+                  onChange={(e) => setOrderSearch(e.target.value)}
+                  placeholder="Search Order ID, customer, phone, email, or tracking..."
+                  className="flex-1 min-w-[220px] p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <select
+                  value={orderStatusFilter}
+                  onChange={(e) => setOrderStatusFilter(e.target.value)}
+                  className="p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="ALL">All Order Statuses</option>
+                  <option value="PLACED">PLACED</option>
+                  <option value="PAID">PAID</option>
+                  <option value="CONFIRMED">CONFIRMED</option>
+                  <option value="PACKED">PACKED</option>
+                  <option value="SHIPPED">SHIPPED</option>
+                  <option value="DELIVERED">DELIVERED</option>
+                  <option value="CANCELLED">CANCELLED</option>
+                </select>
+                <select
+                  value={paymentStatusFilter}
+                  onChange={(e) => setPaymentStatusFilter(e.target.value)}
+                  className="p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                >
+                  <option value="ALL">All Payments</option>
+                  <option value="PAID">PAID</option>
+                  <option value="PENDING">PENDING</option>
+                </select>
               </div>
             </CardHeader>
             <CardContent className="p-0">
@@ -537,7 +701,21 @@ export default function AdminApp() {
                         </td>
                       </tr>
                     ) : (
-                      orders.map((ord) => (
+                      orders
+                        .filter((ord) => {
+                          if (orderStatusFilter !== 'ALL' && ord.orderStatus !== orderStatusFilter) return false
+                          if (paymentStatusFilter !== 'ALL' && ord.paymentStatus !== paymentStatusFilter) return false
+                          const q = orderSearch.trim().toLowerCase()
+                          if (!q) return true
+                          return (
+                            ord.orderNumber.toLowerCase().includes(q) ||
+                            ord.customerName.toLowerCase().includes(q) ||
+                            ord.customerEmail.toLowerCase().includes(q) ||
+                            ord.customerPhone.toLowerCase().includes(q) ||
+                            (ord.trackingNumber || '').toLowerCase().includes(q)
+                          )
+                        })
+                        .map((ord) => (
                         <tr key={ord.id} className="hover:bg-slate-50/70 transition">
                           <td className="py-3.5 px-4 font-mono font-bold text-slate-900">
                             {ord.orderNumber}
@@ -599,53 +777,194 @@ export default function AdminApp() {
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-base font-bold text-slate-900">Products & Inventory</h3>
-                <p className="text-xs text-slate-500">Live product catalog and pack variants stored in Supabase</p>
+                <p className="text-xs text-slate-500">Add products, edit details, and update live stock &amp; prices</p>
               </div>
-              <Button size="sm" variant="outline" onClick={loadData} className="text-xs">
-                Refresh Catalog
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" onClick={loadData} className="text-xs">
+                  Refresh Catalog
+                </Button>
+                <Button size="sm" onClick={() => setIsAddProductOpen(true)} className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs">
+                  <Plus className="w-3.5 h-3.5 mr-1" /> Add Product
+                </Button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {products.map((prod) => (
                 <Card key={prod.id} className="p-5 bg-white border-slate-200 space-y-3">
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-2">
                     <div>
                       <h4 className="font-bold text-sm text-slate-900">{prod.name}</h4>
                       <span className="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 mt-1 inline-block">
                         {prod.category}
                       </span>
                     </div>
-                    <Badge variant="outline" className="font-mono text-xs">
-                      {prod.variants.length} Packs
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Button size="sm" variant="outline" onClick={() => setEditingProduct(prod)} className="h-7 px-2 text-[11px]">
+                        Edit
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => handleDeleteProduct(prod.id)} className="h-7 px-2 text-[11px] text-red-600 hover:text-red-700 hover:bg-red-50">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
                   </div>
                   {prod.tagline && <p className="text-xs text-slate-500 italic">{prod.tagline}</p>}
 
                   <div className="border-t border-slate-100 pt-3">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                      Variants & Stock
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Variants &amp; Stock
+                      </div>
+                      <Button size="sm" variant="ghost" onClick={() => setAddVariantProductId(prod.id)} className="h-6 px-2 text-[11px] text-emerald-700 hover:bg-emerald-50">
+                        <Plus className="w-3 h-3 mr-1" /> Add Pack
+                      </Button>
                     </div>
-                    <div className="space-y-1.5">
-                      {prod.variants.map((v) => (
-                        <div key={v.id} className="flex justify-between items-center text-xs p-2 rounded-lg bg-slate-50 border border-slate-100">
-                          <span className="font-semibold text-slate-800">{v.title}</span>
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-slate-600">
-                              Stock: <b className="text-slate-900">{v.stockQuantity}</b>
-                            </span>
-                            <span className="font-black text-emerald-800">
-                              {v.isBulkQuoteOnly ? 'B2B Quote Only' : `₹${v.price}`}
-                            </span>
+                    <div className="space-y-2">
+                      {prod.variants.map((v) => {
+                        const edit = variantEdits[v.id] || {
+                          stockQuantity: String(v.stockQuantity),
+                          price: String(v.price),
+                        }
+                        return (
+                          <div key={v.id} className="flex flex-wrap justify-between items-center gap-2 text-xs p-2.5 rounded-lg bg-slate-50 border border-slate-200/70">
+                            <span className="font-semibold text-slate-800">{v.title}</span>
+                            <div className="flex items-center gap-2">
+                              <label className="text-[10px] text-slate-500 font-semibold">Stock:</label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={edit.stockQuantity}
+                                onChange={(e) =>
+                                  setVariantEdits((prev) => ({
+                                    ...prev,
+                                    [v.id]: { ...edit, stockQuantity: e.target.value },
+                                  }))
+                                }
+                                className="w-16 p-1 rounded border border-slate-300 bg-white font-mono text-xs text-center"
+                              />
+                              <label className="text-[10px] text-slate-500 font-semibold">₹</label>
+                              <input
+                                type="number"
+                                min={0}
+                                value={edit.price}
+                                onChange={(e) =>
+                                  setVariantEdits((prev) => ({
+                                    ...prev,
+                                    [v.id]: { ...edit, price: e.target.value },
+                                  }))
+                                }
+                                className="w-20 p-1 rounded border border-slate-300 bg-white font-mono text-xs text-center"
+                              />
+                              <Button
+                                size="sm"
+                                onClick={() => handleSaveVariant(v.id, v.stockQuantity, v.price)}
+                                className="h-7 px-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold"
+                              >
+                                Save
+                              </Button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   </div>
                 </Card>
               ))}
             </div>
           </div>
+        )}
+
+        {/* TAB: DELIVERY RATES */}
+        {activeTab === 'shipping' && shippingConfig && (
+          <Card className="bg-white border-slate-200 p-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">Zone + Weight Delivery Rates</h3>
+                <p className="text-xs text-slate-500">
+                  Manage shipping fees per delivery zone and weight slab, plus the free shipping threshold.
+                </p>
+              </div>
+              <Button
+                disabled={savingShipping}
+                onClick={async () => {
+                  setSavingShipping(true)
+                  try {
+                    const res = await fetch(apiUrl('/api/pincode/rates/config'), {
+                      method: 'PUT',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify(shippingConfig),
+                    })
+                    const json = await res.json()
+                    if (!json.success) throw new Error(json.error)
+                    alert('Delivery rates saved!')
+                  } catch (err: any) {
+                    alert(err.message || 'Failed to save delivery rates')
+                  } finally {
+                    setSavingShipping(false)
+                  }
+                }}
+                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold"
+              >
+                {savingShipping ? 'Saving...' : 'Save Delivery Rates'}
+              </Button>
+            </div>
+
+            <div className="max-w-xs">
+              <label className="text-xs font-bold text-slate-700 block mb-1">
+                Free Shipping Threshold (₹)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={shippingConfig.freeShippingThreshold}
+                onChange={(e) =>
+                  setShippingConfig({ ...shippingConfig, freeShippingThreshold: Number(e.target.value) })
+                }
+                className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 font-mono text-xs"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(['A', 'B', 'C', 'D'] as const).map((zoneKey) => {
+                const z = shippingConfig.zones[zoneKey]
+                const updateZone = (field: string, value: number) =>
+                  setShippingConfig({
+                    ...shippingConfig,
+                    zones: {
+                      ...shippingConfig.zones,
+                      [zoneKey]: { ...z, [field]: value },
+                    },
+                  })
+                return (
+                  <div key={zoneKey} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                    <div className="font-bold text-sm text-slate-900">{z.name}</div>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">Est. Days</label>
+                        <input type="number" min={1} value={z.tatDays} onChange={(e) => updateZone('tatDays', Number(e.target.value))} className="w-full p-2 rounded border border-slate-200 bg-white font-mono text-xs" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">≤ 0.5 kg (₹)</label>
+                        <input type="number" min={0} value={z.rate0_5Kg} onChange={(e) => updateZone('rate0_5Kg', Number(e.target.value))} className="w-full p-2 rounded border border-slate-200 bg-white font-mono text-xs" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">≤ 1 kg (₹)</label>
+                        <input type="number" min={0} value={z.rate1Kg} onChange={(e) => updateZone('rate1Kg', Number(e.target.value))} className="w-full p-2 rounded border border-slate-200 bg-white font-mono text-xs" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">≤ 2 kg (₹)</label>
+                        <input type="number" min={0} value={z.rate2Kg} onChange={(e) => updateZone('rate2Kg', Number(e.target.value))} className="w-full p-2 rounded border border-slate-200 bg-white font-mono text-xs" />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-bold text-slate-500 uppercase block mb-1">+ Extra kg (₹)</label>
+                        <input type="number" min={0} value={z.perExtraKg} onChange={(e) => updateZone('perExtraKg', Number(e.target.value))} className="w-full p-2 rounded border border-slate-200 bg-white font-mono text-xs" />
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </Card>
         )}
 
         {/* TAB 3: BATCHES */}
@@ -933,42 +1252,181 @@ export default function AdminApp() {
                 </div>
               </div>
 
-              {/* Live Shiprocket Auto-Generation */}
-              <div className="pt-2 border-t border-slate-100">
-                <Button
-                  onClick={() => handleShiprocketGenerate(selectedOrder.id)}
-                  disabled={loading}
-                  className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 text-xs flex items-center justify-center gap-2 mb-2"
-                >
-                  <Truck className="w-4 h-4" />
-                  Auto-Generate Live Shiprocket AWB
-                </Button>
-                <div className="text-center text-[10px] text-slate-400 font-medium">
-                  — or manually specify courier & tracking —
+              {/* Manual Courier Booking & Tracking Link */}
+              <div className="pt-2 border-t border-slate-100 space-y-3">
+                <div>
+                  <label className="font-bold text-slate-700 uppercase block mb-1">Delivery Partner / Courier Name</label>
+                  <input
+                    type="text"
+                    defaultValue={selectedOrder.carrierName || ''}
+                    id="carrierInput"
+                    placeholder="e.g. Delhivery, DTDC, India Post, BlueDart"
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
                 </div>
-              </div>
 
-              <div className="pt-2">
-                <label className="font-bold text-slate-700 uppercase block mb-1">Shiprocket AWB / Tracking Number</label>
-                <input
-                  type="text"
-                  defaultValue={selectedOrder.trackingNumber || ''}
-                  id="trackingInput"
-                  placeholder="e.g. SR-IND-9821421"
-                  className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
-                />
+                <div>
+                  <label className="font-bold text-slate-700 uppercase block mb-1">Tracking / AWB Number</label>
+                  <input
+                    type="text"
+                    defaultValue={selectedOrder.trackingNumber || ''}
+                    id="trackingInput"
+                    placeholder="e.g. 123456789012"
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 uppercase block mb-1">Delivery Partner Tracking Link</label>
+                  <input
+                    type="url"
+                    defaultValue={selectedOrder.trackingUrl || ''}
+                    id="trackingUrlInput"
+                    placeholder="https://www.delhivery.com/track/package/..."
+                    className="w-full p-2.5 rounded-lg border border-slate-200 bg-slate-50 font-mono text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                  />
+                </div>
               </div>
 
               <Button
                 onClick={() => {
-                  const input = document.getElementById('trackingInput') as HTMLInputElement
-                  updateOrderStatus(selectedOrder.id, 'SHIPPED', input.value || undefined)
+                  const carrierInput = document.getElementById('carrierInput') as HTMLInputElement
+                  const trackingInput = document.getElementById('trackingInput') as HTMLInputElement
+                  const trackingUrlInput = document.getElementById('trackingUrlInput') as HTMLInputElement
+                  updateOrderStatus(
+                    selectedOrder.id,
+                    'SHIPPED',
+                    trackingInput.value.trim() || undefined,
+                    carrierInput.value.trim() || undefined,
+                    trackingUrlInput.value.trim() || undefined
+                  )
                 }}
                 className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 text-xs mt-2"
               >
-                Mark as SHIPPED with Tracking
+                Attach Tracking Link & Mark SHIPPED
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Product Modal */}
+      {isAddProductOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900">Add New Product</h3>
+              <button onClick={() => setIsAddProductOpen(false)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleCreateProduct} className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Product Name</label>
+                <input required value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} placeholder="e.g. Biochar Soil Enhancer" className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Category</label>
+                <input required value={newProduct.category} onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                <input value={newProduct.tagline} onChange={(e) => setNewProduct({ ...newProduct, tagline: e.target.value })} placeholder="Short tagline" className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Short Description</label>
+                <textarea required value={newProduct.shortDescription} onChange={(e) => setNewProduct({ ...newProduct, shortDescription: e.target.value })} rows={2} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Pack Title</label>
+                  <input required value={newProduct.variantTitle} onChange={(e) => setNewProduct({ ...newProduct, variantTitle: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Weight (kg)</label>
+                  <input required type="number" step="0.1" value={newProduct.weightKg} onChange={(e) => setNewProduct({ ...newProduct, weightKg: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Price (₹)</label>
+                  <input required type="number" value={newProduct.price} onChange={(e) => setNewProduct({ ...newProduct, price: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Initial Stock</label>
+                  <input required type="number" value={newProduct.stockQuantity} onChange={(e) => setNewProduct({ ...newProduct, stockQuantity: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+              </div>
+              <Button type="submit" className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5">
+                Create Product
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Product Modal */}
+      {editingProduct && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900">Edit Product</h3>
+              <button onClick={() => setEditingProduct(null)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleUpdateProduct} className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Product Name</label>
+                <input required value={editingProduct.name} onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Category</label>
+                <input required value={editingProduct.category} onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Tagline</label>
+                <input value={editingProduct.tagline || ''} onChange={(e) => setEditingProduct({ ...editingProduct, tagline: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <Button type="submit" className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5">
+                Save Changes
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Pack Variant Modal */}
+      {addVariantProductId && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 border border-slate-200">
+            <div className="flex justify-between items-center pb-3 border-b border-slate-100">
+              <h3 className="font-bold text-slate-900">Add Pack Variant</h3>
+              <button onClick={() => setAddVariantProductId(null)} className="text-slate-400 hover:text-slate-600">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleAddVariant} className="mt-4 space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Pack Title</label>
+                <input required value={newVariant.title} onChange={(e) => setNewVariant({ ...newVariant, title: e.target.value })} placeholder="e.g. 1 kg Pouch" className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Weight (kg)</label>
+                  <input required type="number" step="0.1" value={newVariant.weightKg} onChange={(e) => setNewVariant({ ...newVariant, weightKg: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Price (₹)</label>
+                  <input required type="number" value={newVariant.price} onChange={(e) => setNewVariant({ ...newVariant, price: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Stock</label>
+                  <input required type="number" value={newVariant.stockQuantity} onChange={(e) => setNewVariant({ ...newVariant, stockQuantity: e.target.value })} className="w-full p-2 rounded-lg border border-slate-200 bg-slate-50" />
+                </div>
+              </div>
+              <Button type="submit" className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5">
+                Add Pack
+              </Button>
+            </form>
           </div>
         </div>
       )}
