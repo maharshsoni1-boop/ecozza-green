@@ -57,11 +57,11 @@ export function CheckoutDrawer({
   const [customerEmail, setCustomerEmail] = useState('')
   const [customerGstin, setCustomerGstin] = useState('')
   
-  // Structured Address Details (optimized for Indian Courier / Shiprocket delivery)
+  // Structured Address Details (optimized for Indian Courier / Courier delivery)
   const [addressType, setAddressType] = useState<'Farm' | 'Home' | 'Office'>('Farm')
   const [houseNumber, setHouseNumber] = useState('') // Flat / House / Plot / Survey No. & Building
   const [streetArea, setStreetArea] = useState('')   // Street / Road / Locality / Village
-  const [selectedLocality, setSelectedLocality] = useState('') // Official Shiprocket locality
+  const [selectedLocality, setSelectedLocality] = useState('') // Official Courier locality
   const [landmark, setLandmark] = useState('')       // Near Landmark (essential in India)
   const [city, setCity] = useState('')
   const [state, setState] = useState('Gujarat')
@@ -73,7 +73,7 @@ export function CheckoutDrawer({
   const subtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0)
   const totalWeightKg = cart.reduce((acc, item) => acc + (item.weightKg || 1) * item.quantity, 0)
 
-  // Shipping Fee calculation (directly from Shiprocket API based on accumulated cart weight)
+  // Shipping Fee calculation (directly from Courier API based on accumulated cart weight)
   const shippingFee = pincodeInfo?.shippingFee ?? (totalWeightKg <= 5 ? 99 : totalWeightKg <= 10 ? 149 : 249)
   const gst = Math.round(subtotal * 0.05)
   const total = subtotal + gst + shippingFee
@@ -88,7 +88,7 @@ export function CheckoutDrawer({
     } catch {}
   }, [])
 
-  // Auto-fetch / update Shiprocket shipping rate whenever accumulated cart weight changes or pincode changes
+  // Auto-fetch / update Courier shipping rate whenever accumulated cart weight changes or pincode changes
   useEffect(() => {
     const cleanPin = pincode.trim()
     if (cleanPin.length === 6 && totalWeightKg > 0) {
@@ -169,8 +169,8 @@ export function CheckoutDrawer({
         deliveryTatDays: 4,
         shippingFee: fallbackFee,
         isFreeShipping: false,
-        carrierName: 'Shiprocket Surface Express',
-        message: `Delivering to ${guessedState} in approx. 3-5 business days via Shiprocket Express.`,
+        carrierName: 'Standard Courier Dispatch',
+        message: `Delivering to ${guessedState} in approx. 3-5 business days via Standard Courier.`,
       }
       setPincodeInfo(fallbackData)
       setCity(guessedCity)
@@ -291,7 +291,7 @@ export function CheckoutDrawer({
                 phoneWasUpdatedFromPayment: verifiedData.phoneUpdatedFromPayment || false,
                 invoiceNumber: verifiedData.invoiceNumber || `INV-${createdOrder.orderNumber}`,
                 trackingNumber: verifiedData.trackingNumber || createdOrder.trackingNumber,
-                trackingUrl: verifiedData.trackingUrl || (verifiedData.trackingNumber ? `https://shiprocket.co/tracking/${verifiedData.trackingNumber}` : null),
+                trackingUrl: verifiedData.trackingUrl || (verifiedData.trackingNumber ? `https://Courier.co/tracking/${verifiedData.trackingNumber}` : null),
               })
               setStep('success')
               onClearCart()
@@ -553,7 +553,7 @@ export function CheckoutDrawer({
                     </span>
                   </div>
                   <div className="text-[10px] text-slate-500 flex items-center justify-between">
-                    <span>Courier: <strong>{pincodeInfo.carrierName || 'Shiprocket Surface'}</strong></span>
+                    <span>Courier: <strong>{pincodeInfo.carrierName || 'Standard Courier Dispatch'}</strong></span>
                     <span>Estimated Delivery: <strong>{pincodeInfo.deliveryTatDays || 3}–{(pincodeInfo.deliveryTatDays || 3) + 2} days</strong></span>
                   </div>
                 </div>
@@ -621,7 +621,7 @@ export function CheckoutDrawer({
                 </div>
               </div>
 
-              {/* Structured Address Form for Courier & Shiprocket Delivery */}
+              {/* Structured Address Form for Courier Delivery */}
               <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/80 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-slate-800 uppercase block text-[10px] flex items-center gap-1.5">
@@ -671,11 +671,11 @@ export function CheckoutDrawer({
                     className="w-full p-2 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 font-medium text-xs"
                   />
                   <p className="text-[9px] text-slate-600 mt-0.5">
-                    Include door, survey, plot, or farm number to avoid Shiprocket courier delays.
+                    Include door, survey, plot, or farm number for smooth delivery.
                   </p>
                 </div>
 
-                {/* Field 2a: Postal Locality (From Shiprocket Postcode Database) */}
+                {/* Field 2a: Postal Locality */}
                 {pincodeInfo?.localities && pincodeInfo.localities.length > 0 && (
                   <div>
                     <div className="flex items-center justify-between mb-1">
@@ -683,7 +683,7 @@ export function CheckoutDrawer({
                         Postal Area / Locality *
                       </label>
                       <span className="text-[9px] text-emerald-700 font-bold bg-emerald-100/80 px-1.5 py-0.5 rounded flex items-center gap-0.5">
-                        <CheckCircle2 className="w-2.5 h-2.5" /> Shiprocket Verified
+                        <CheckCircle2 className="w-2.5 h-2.5" /> India Post Verified
                       </span>
                     </div>
                     <select
@@ -699,7 +699,7 @@ export function CheckoutDrawer({
                       <option value="Other">Other / Rural Farm Area</option>
                     </select>
                     <p className="text-[9px] text-slate-600 mt-0.5">
-                      Selecting an official postal area prevents Shiprocket "Junk Address" warnings.
+                      Selecting an official postal area helps couriers locate your address.
                     </p>
                   </div>
                 )}
@@ -797,7 +797,7 @@ export function CheckoutDrawer({
                 <span className="font-semibold text-slate-900">₹{gst}</span>
               </div>
               <div className="flex justify-between">
-                <span>Freight Shipping ({totalWeightKg} kg via Shiprocket)</span>
+                <span>Freight Shipping ({totalWeightKg} kg Zone & Weight)</span>
                 <span className="font-semibold text-slate-900">
                   {pincodeInfo ? `₹${shippingFee}` : 'Enter Pincode Above'}
                 </span>
@@ -874,12 +874,12 @@ export function CheckoutDrawer({
                 )}
               </div>
 
-              {/* Shiprocket Tracking Details */}
+              {/* Courier Tracking Details */}
               {orderResult.trackingNumber && (
                 <div className="pt-2 border-t border-slate-200 space-y-1.5">
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500 font-medium flex items-center gap-1">
-                      <Truck className="w-3.5 h-3.5 text-emerald-600" /> Shiprocket AWB:
+                      <Truck className="w-3.5 h-3.5 text-emerald-600" /> Tracking / AWB:
                     </span>
                     <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded">
                       {orderResult.trackingNumber}
@@ -892,7 +892,7 @@ export function CheckoutDrawer({
                       rel="noreferrer"
                       className="block text-center text-[11px] font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200 py-1.5 rounded-lg transition"
                     >
-                      Track Package on Shiprocket →
+                      Track Package on Courier →
                     </a>
                   )}
                 </div>

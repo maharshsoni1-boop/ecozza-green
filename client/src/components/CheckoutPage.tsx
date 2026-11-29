@@ -56,7 +56,7 @@ export function CheckoutPage({
   const [customerEmail, setCustomerEmail] = useState('')
   const [customerGstin, setCustomerGstin] = useState('')
 
-  // Structured Address Details (Shiprocket Verified)
+  // Structured Address Details (Courier Verified)
   const [addressType, setAddressType] = useState<'Farm' | 'Home' | 'Office'>('Farm')
   const [houseNumber, setHouseNumber] = useState('')
   const [streetArea, setStreetArea] = useState('')
@@ -75,7 +75,7 @@ export function CheckoutPage({
   const totalWeightKg = cart.reduce((acc, item) => acc + (item.weightKg || 1) * item.quantity, 0)
   const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0)
 
-  // Live Shipping Fee from Shiprocket API based on accumulated cart weight
+  // Live Shipping Fee from Courier API based on accumulated cart weight
   const shippingFee = pincodeInfo?.shippingFee ?? (totalWeightKg <= 5 ? 99 : totalWeightKg <= 10 ? 149 : 249)
   const gst = Math.round(subtotal * 0.05)
   const total = subtotal + gst + (pincodeInfo ? shippingFee : 0)
@@ -90,7 +90,7 @@ export function CheckoutPage({
     } catch {}
   }, [])
 
-  // Auto-fetch Shiprocket shipping rate whenever accumulated cart weight changes or pincode changes
+  // Auto-fetch Courier shipping rate whenever accumulated cart weight changes or pincode changes
   useEffect(() => {
     const cleanPin = pincode.trim()
     if (cleanPin.length === 6 && totalWeightKg > 0) {
@@ -98,7 +98,7 @@ export function CheckoutPage({
     }
   }, [totalWeightKg, pincode])
 
-  // Live Pincode & Locality Verification with Shiprocket
+  // Live Pincode & Locality Verification with Courier
   const calculateShipping = async (overridePin?: string, overrideWeight?: number) => {
     const pinToUse = (overridePin || pincode).trim()
     const weightToUse = overrideWeight ?? totalWeightKg
@@ -157,7 +157,7 @@ export function CheckoutPage({
         isCodAvailable: false,
         deliveryTatDays: 4,
         shippingFee: fallbackFee,
-        carrierName: 'Shiprocket Surface Express',
+        carrierName: 'Standard Courier Dispatch',
         localities: [],
       }
       setPincodeInfo(fallbackData)
@@ -326,8 +326,8 @@ export function CheckoutPage({
           customerPhone: verifiedData.customerPhone || createdOrder.customerPhone,
           phoneWasUpdatedFromPayment: verifiedData.phoneUpdatedFromPayment || false,
           invoiceNumber: verifiedData.invoiceNumber || `INV-${createdOrder.orderNumber}`,
-          trackingNumber: verifiedData.trackingNumber || `SR-${createdOrder.orderNumber.replace(/[^0-9]/g, '')}`,
-          trackingUrl: `https://shiprocket.co/tracking/SR-${createdOrder.orderNumber.replace(/[^0-9]/g, '')}`,
+          trackingNumber: verifiedData.trackingNumber || null,
+          trackingUrl: verifiedData.trackingUrl || null,
         })
         setCurrentStep('success')
         onClearCart()
@@ -380,7 +380,7 @@ export function CheckoutPage({
               Thank You for Your Order!
             </h1>
             <p className="text-sm text-slate-600 max-w-md mx-auto">
-              Your organic biochar order is registered and scheduled for dispatch via Shiprocket.
+              Your organic biochar order is confirmed. We will dispatch it shortly and attach your courier tracking link.
             </p>
           </div>
 
@@ -396,10 +396,10 @@ export function CheckoutPage({
             </div>
 
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs">
-              <span className="text-slate-500 font-medium">Shiprocket Courier Partner:</span>
+              <span className="text-slate-500 font-medium">Delivery Method:</span>
               <span className="font-bold text-slate-900 flex items-center gap-1">
                 <Truck className="w-3.5 h-3.5 text-emerald-600" />
-                {pincodeInfo?.carrierName || 'Shiprocket Surface'}
+                {pincodeInfo?.carrierName || 'Standard Courier Dispatch'}
               </span>
             </div>
 
@@ -584,7 +584,7 @@ export function CheckoutPage({
             </div>
           </div>
 
-          {/* Section 2: Pincode Check & Live Shiprocket Freight Quote */}
+          {/* Section 2: Pincode Check & Live Courier Freight Quote */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -593,7 +593,7 @@ export function CheckoutPage({
                   Delivery Serviceability &amp; Shipping Rates
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Shiprocket calculates live freight charges directly based on accumulated weight ({totalWeightKg} kg).
+                  Delivery charges are calculated by delivery zone &amp; total cart weight ({totalWeightKg} kg).
                 </p>
               </div>
             </div>
@@ -637,7 +637,7 @@ export function CheckoutPage({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between text-slate-600 pt-1 text-[11px] border-t border-emerald-100">
-                  <span>Assigned Courier: <strong>{pincodeInfo.carrierName || 'Shiprocket Surface'}</strong></span>
+                  <span>Dispatch: <strong>{pincodeInfo.carrierName || 'Standard Courier Dispatch'}</strong></span>
                   <span>Estimated Arrival: <strong>{pincodeInfo.deliveryTatDays || 3}–{(pincodeInfo.deliveryTatDays || 3) + 2} Business Days</strong></span>
                 </div>
               </div>
@@ -654,7 +654,7 @@ export function CheckoutPage({
                 Shipping &amp; Contact Details
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Structured multi-field format prevents Shiprocket courier delivery flags and NDR delays.
+                Structured multi-field format ensures accurate courier delivery without delays.
               </p>
             </div>
 
@@ -765,11 +765,11 @@ export function CheckoutPage({
                   className="w-full p-2.5 rounded-lg border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
                 <p className="text-[10px] text-slate-500 mt-0.5">
-                  Essential for couriers: include door, survey, plot, or premises name to prevent Shiprocket 422 errors.
+                  Essential for couriers: include door, survey, plot, or premises name for smooth delivery.
                 </p>
               </div>
 
-              {/* Field 2a: Postal Area / Locality (Shiprocket Postcode Database) */}
+              {/* Field 2a: Postal Area / Locality */}
               {pincodeInfo?.localities && pincodeInfo.localities.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between mb-1">
@@ -777,7 +777,7 @@ export function CheckoutPage({
                       Postal Sub-Area / Locality *
                     </label>
                     <span className="text-[10px] text-emerald-800 font-bold bg-emerald-100/80 px-2 py-0.5 rounded flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Shiprocket Verified Postal Zone
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600" /> India Post Verified
                     </span>
                   </div>
                   <select
@@ -900,7 +900,7 @@ export function CheckoutPage({
               </div>
               <div className="flex justify-between items-center">
                 <span>
-                  Shiprocket Freight ({totalWeightKg} kg)
+                  Delivery Shipping ({totalWeightKg} kg)
                 </span>
                 <span className="font-bold text-slate-900">
                   {pincodeInfo ? `₹${shippingFee}` : 'Enter Pincode'}

@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
             paymentStatus: "CAPTURED",
             razorpayPaymentId,
             trackingNumber: trackingNum,
-            trackingUrl: `https://shiprocket.co/tracking/${trackingNum}`,
+            trackingUrl: `https://track.example.com/${trackingNum}`,
           },
         });
 

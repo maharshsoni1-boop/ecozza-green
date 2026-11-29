@@ -122,7 +122,7 @@ export default async function OrderConfirmationPage({ params }: OrderConfirmatio
             </div>
             <div className={`p-4 rounded-2xl border ${order.orderStatus === "SHIPPED" || order.orderStatus === "DELIVERED" ? "bg-[#E9F4EE] border-[#2E6B47]/30 text-[#1E3A2B]" : "bg-[#FAF8F5] border-[#E5E0D6] text-[#8C978F]"}`}>
               <div className="text-xs font-bold">4. Dispatched</div>
-              <div className="text-[10px] mt-0.5">{order.carrierName || "Shiprocket"}</div>
+              <div className="text-[10px] mt-0.5">{order.carrierName || "Courier"}</div>
             </div>
           </div>
 

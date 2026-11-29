@@ -64,7 +64,7 @@ export async function checkPincodeServiceability(
       isServiceable: true,
       isCodAvailable: false,
       deliveryTatDays: 5,
-      message: "Standard delivery available via Shiprocket courier network.",
+      message: "Standard delivery avae work.",
     };
   }
 }
