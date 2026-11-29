@@ -421,10 +421,10 @@ export function ProductDetail({
             </div>
             <div className="text-right">
               <span className="inline-block text-[11px] text-emerald-800 font-bold bg-white px-2.5 py-1 rounded-md border border-emerald-200/80 shadow-xs">
-                ✓ Inclusive of {product.gstRatePercentage || 5}% GST
+                ✓ Free Delivery Across India
               </span>
               <div className="text-[10px] text-slate-500 mt-1 font-medium">
-                Official Tax Invoice with HSN Code Provided
+                Direct Dispatch &amp; Order Tracking
               </div>
             </div>
           </div>

@@ -668,7 +668,7 @@ export default function App() {
                                 </span>
                               )}
                               <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded ml-auto">
-                                Incl. 5% GST
+                                Free Delivery
                               </span>
                             </div>
                           </CardContent>

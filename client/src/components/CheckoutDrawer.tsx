@@ -74,9 +74,9 @@ export function CheckoutDrawer({
   const totalWeightKg = cart.reduce((acc, item) => acc + (item.weightKg || 1) * item.quantity, 0)
 
   // Shipping Fee calculation (directly from Courier API based on accumulated cart weight)
-  const shippingFee = pincodeInfo?.shippingFee ?? (totalWeightKg <= 5 ? 99 : totalWeightKg <= 10 ? 149 : 249)
-  const gst = Math.round(subtotal * 0.05)
-  const total = subtotal + gst + shippingFee
+  const shippingFee = 0
+  const gst = 0
+  const total = subtotal
 
   // Pre-load pincode if user previously checked on product page or stored
   useEffect(() => {
@@ -470,7 +470,7 @@ export function CheckoutDrawer({
                   <div className="flex justify-between">
                     <span>Freight Shipping ({totalWeightKg} kg total)</span>
                     <span className="font-semibold text-slate-800">
-                      {pincodeInfo ? `₹${pincodeInfo.shippingFee}` : 'Calculated at checkout'}
+                      Free Delivery
                     </span>
                   </div>
                 </div>
@@ -549,7 +549,7 @@ export function CheckoutDrawer({
                       {pincodeInfo.city}, {pincodeInfo.state} ({pincodeInfo.pincode})
                     </span>
                     <span className="font-black text-xs text-emerald-950 bg-emerald-100 px-2 py-0.5 rounded font-mono">
-                      ₹{shippingFee} Shipping
+                      Free Delivery
                     </span>
                   </div>
                   <div className="text-[10px] text-slate-500 flex items-center justify-between">
@@ -609,7 +609,7 @@ export function CheckoutDrawer({
                 </div>
                 <div>
                   <label className="font-bold text-slate-700 uppercase block text-[10px] mb-1">
-                    Email (for Tax Invoice)
+                    Email (for Order Updates)
                   </label>
                   <input
                     type="email"
@@ -799,7 +799,7 @@ export function CheckoutDrawer({
               <div className="flex justify-between">
                 <span>Freight Shipping ({totalWeightKg} kg Zone & Weight)</span>
                 <span className="font-semibold text-slate-900">
-                  {pincodeInfo ? `₹${shippingFee}` : 'Enter Pincode Above'}
+                  Free Delivery
                 </span>
               </div>
               <div className="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">

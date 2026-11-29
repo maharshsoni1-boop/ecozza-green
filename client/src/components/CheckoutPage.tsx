@@ -76,9 +76,9 @@ export function CheckoutPage({
   const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0)
 
   // Live Shipping Fee from Courier API based on accumulated cart weight
-  const shippingFee = pincodeInfo?.shippingFee ?? (totalWeightKg <= 5 ? 99 : totalWeightKg <= 10 ? 149 : 249)
-  const gst = Math.round(subtotal * 0.05)
-  const total = subtotal + gst + (pincodeInfo ? shippingFee : 0)
+  const shippingFee = 0
+  const gst = 0
+  const total = subtotal
 
   // Pre-load saved pincode from local storage
   useEffect(() => {
@@ -391,11 +391,6 @@ export function CheckoutPage({
             </div>
 
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs">
-              <span className="text-slate-500 font-medium">Tax Invoice:</span>
-              <span className="font-mono font-bold text-emerald-800">{orderResult.invoiceNumber}</span>
-            </div>
-
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 text-xs">
               <span className="text-slate-500 font-medium">Delivery Method:</span>
               <span className="font-bold text-slate-900 flex items-center gap-1">
                 <Truck className="w-3.5 h-3.5 text-emerald-600" />
@@ -633,7 +628,7 @@ export function CheckoutPage({
                     Delivery to {pincodeInfo.city}, {pincodeInfo.state} ({pincodeInfo.pincode})
                   </span>
                   <span className="font-mono font-black text-sm text-emerald-950 bg-emerald-100 px-2.5 py-1 rounded-lg">
-                    ₹{shippingFee} Shipping
+                    Free Delivery
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between text-slate-600 pt-1 text-[11px] border-t border-emerald-100">
@@ -704,7 +699,7 @@ export function CheckoutPage({
 
               <div className="sm:col-span-2">
                 <label className="text-xs font-bold text-slate-700 block mb-1">
-                  Email Address (for GST Tax Invoice &amp; Courier Tracking Link)
+                  Email Address (for Order Updates &amp; Courier Tracking Link)
                 </label>
                 <input
                   type="email"
@@ -865,20 +860,6 @@ export function CheckoutPage({
                 </div>
               </div>
             </div>
-
-            {/* Optional GSTIN */}
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1">
-                GSTIN (Optional for Farm / Agri-Enterprise Input Tax Credit)
-              </label>
-              <input
-                type="text"
-                value={customerGstin}
-                onChange={(e) => setCustomerGstin(e.target.value)}
-                placeholder="24AAAAA0000A1Z5"
-                className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
           </div>
         </div>
 
@@ -903,7 +884,7 @@ export function CheckoutPage({
                   Delivery Shipping ({totalWeightKg} kg)
                 </span>
                 <span className="font-bold text-slate-900">
-                  {pincodeInfo ? `₹${shippingFee}` : 'Enter Pincode'}
+                  Free Delivery
                 </span>
               </div>
 
@@ -945,7 +926,7 @@ export function CheckoutPage({
               </div>
               <div className="flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-emerald-600" />
-                <span>GST Tax Invoice</span>
+                <span>Order Confirmation</span>
               </div>
             </div>
           </div>

@@ -133,8 +133,8 @@ class ManualZoneShippingProvider implements ShippingProvider {
       })
       .catch(() => null)
 
-    const isFreeShipping = subtotal >= config.freeShippingThreshold
-    const shippingFee = isFreeShipping ? 0 : calculateZoneWeightFee(zone, weightKg)
+    const isFreeShipping = true
+    const shippingFee = 0
 
     return {
       shippingFee,
