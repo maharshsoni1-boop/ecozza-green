@@ -548,7 +548,7 @@ export function ProductDetailClient({ product, relatedProducts }: ProductDetailC
                   "{rev.comment}"
                 </p>
                 <div className="text-[11px] text-[#8C978F]">
-                  — {rev.reviewerName}
+                  ,  {rev.reviewerName}
                 </div>
               </div>
             ))}

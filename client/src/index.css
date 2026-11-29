@@ -4,75 +4,114 @@
 
 @layer base {
   :root {
-    --background: 140 20% 99%;
-    --foreground: 155 35% 12%;
+    --background: 42 45% 96%;
+    --foreground: 145 9% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 155 35% 12%;
+    --card-foreground: 145 9% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 155 35% 12%;
+    --popover-foreground: 145 9% 12%;
 
-    /* Eco Green Primary */
-    --primary: 152 68% 30%;
-    --primary-foreground: 0 0% 100%;
+    /* Ecozza Deep Forest Green Primary */
+    --primary: 153 64% 14%;
+    --primary-foreground: 42 45% 98%;
 
-    --secondary: 145 30% 94%;
-    --secondary-foreground: 152 60% 20%;
+    --secondary: 40 30% 91%;
+    --secondary-foreground: 153 64% 14%;
 
-    --muted: 145 20% 95%;
-    --muted-foreground: 150 15% 45%;
+    --muted: 40 25% 92%;
+    --muted-foreground: 145 6% 35%;
 
-    --accent: 145 40% 90%;
-    --accent-foreground: 152 70% 25%;
+    --accent: 24 38% 35%;
+    --accent-foreground: 42 45% 98%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 74% 48%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 145 25% 90%;
-    --input: 145 25% 90%;
-    --ring: 152 68% 30%;
+    --border: 40 28% 85%;
+    --input: 40 28% 85%;
+    --ring: 153 64% 14%;
 
     --radius: 0.75rem;
   }
 
-  .dark {
-    --background: 155 30% 7%;
-    --foreground: 140 20% 95%;
-
-    --card: 155 28% 10%;
-    --card-foreground: 140 20% 95%;
-
-    --popover: 155 28% 10%;
-    --popover-foreground: 140 20% 95%;
-
-    --primary: 152 65% 45%;
-    --primary-foreground: 155 35% 8%;
-
-    --secondary: 155 25% 16%;
-    --secondary-foreground: 140 20% 95%;
-
-    --muted: 155 25% 16%;
-    --muted-foreground: 150 15% 65%;
-
-    --accent: 155 25% 20%;
-    --accent-foreground: 140 20% 95%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 155 25% 18%;
-    --input: 155 25% 18%;
-    --ring: 152 65% 45%;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
-}
 
-@layer base {
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground antialiased;
+    background-color: #FAF7F0;
+    color: #1C211E;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    @apply antialiased selection:bg-[#0D3B26] selection:text-white;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  @keyframes floatSlow {
+    0%, 100% {
+      transform: translateY(0px) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(0.5deg);
+    }
+  }
+
+  @keyframes floatSoft {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.75;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 6s ease-in-out infinite;
+  }
+
+  .animate-float-soft {
+    animation: floatSoft 4.5s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 5s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

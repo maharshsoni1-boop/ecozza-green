@@ -7,7 +7,30 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        cream: {
+          DEFAULT: '#FAF7F0',
+          dark: '#F2ECE0',
+          border: '#E5DEC9',
+        },
+        forest: {
+          DEFAULT: '#0D3B26',
+          hover: '#0A2F1E',
+          light: '#EBF3EE',
+        },
+        earth: {
+          DEFAULT: '#7C5338',
+          light: '#F5EDE6',
+          gold: '#B6862C',
+        },
+        charcoal: {
+          DEFAULT: '#1C211E',
+          muted: '#4E5751',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

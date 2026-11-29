@@ -73,7 +73,7 @@ export default function ContactPage() {
               <div><strong>Sales Desk:</strong> sales@ecozzagreen.in</div>
             </div>
             <div className="text-[11px] text-[#8C978F] pt-1">
-              Monday to Saturday, 9:00 AM – 6:00 PM IST
+              Monday to Saturday, 9:00 AM - 6:00 PM IST
             </div>
           </div>
 

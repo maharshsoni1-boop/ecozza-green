@@ -20,7 +20,7 @@ const POLICIES: Record<PolicyKey, { title: string; subtitle: string; content: st
     content: [
       '1. Product Classification: Ecozza Green products are sold as granular biochar soil conditioners under FCO guidelines. They enhance soil moisture and nutrient retention and do not substitute fertilizers.',
       '2. Starting Recommendations: Agronomy recommendations are starting guidelines. Results vary by soil organic carbon, moisture, and agricultural practices.',
-      '3. Pricing & Taxes: All consumer prices are inclusive of 5% concessional GST under HSN code 31059090.',
+      '3. Pricing & Taxes: All consumer prices are inclusive of applicable taxes.',
       '4. Legal Jurisdiction: Any disputes arising from transactions on this site shall be subject to the exclusive jurisdiction of the competent courts in Gujarat, India.',
     ],
   },
@@ -29,9 +29,9 @@ const POLICIES: Record<PolicyKey, { title: string; subtitle: string; content: st
     subtitle: 'Pan-India courier logistics, delivery timelines, and heavy freight rates.',
     content: [
       '1. Delivery Coverage: Pan-India delivery across all serviceable postal pincodes via express courier network.',
-      '2. Free Shipping: Orders over ₹1,499 qualify for 100% FREE courier delivery.',
+      '2. Free Shipping: Orders qualify for free delivery.',
       '3. Delivery Timelines: Gujarat and neighboring states: 2-3 business days. Other major states: 4-6 business days.',
-      '4. Damaged Bags: If packaging arrives punctured in transit, contact care@ecozza.green or WhatsApp within 48 hours for immediate replacement.',
+      '4. Damaged Bags: If packaging arrives punctured in transit, contact ecozzagreen@gmail.com or WhatsApp at +91 77780 28946 within 48 hours for immediate replacement.',
     ],
   },
   returns: {

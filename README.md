@@ -1,4 +1,4 @@
-# Ecozza Green — Official E-Commerce Platform
+# Ecozza Green, Official E-Commerce Platform
 
 Official production e-commerce and agronomic platform for **Ecozza Green**, based in Gujarat, India.
 

@@ -48,7 +48,6 @@ export interface Product {
   shortDescription: string
   description?: string
   tagline?: string
-  hsnCode?: string
   gstRatePercentage?: number
   scoopSizeGrams?: number
   dosePerPotGrams?: number
@@ -315,9 +314,6 @@ export function ProductDetail({
                   100% Organic Pyrolyzed Biomass Carbon Matrix
                 </span>
               </div>
-              <span className="text-[10px] text-emerald-300 font-mono font-semibold">
-                HSN 31059090
-              </span>
             </div>
           </div>
 
@@ -421,7 +417,7 @@ export function ProductDetail({
             </div>
             <div className="text-right">
               <span className="inline-block text-[11px] text-emerald-800 font-bold bg-white px-2.5 py-1 rounded-md border border-emerald-200/80 shadow-xs">
-                ✓ Free Delivery Across India
+                Free Delivery Across India
               </span>
               <div className="text-[10px] text-slate-500 mt-1 font-medium">
                 Direct Dispatch &amp; Order Tracking
@@ -627,7 +623,7 @@ export function ProductDetail({
                     </div>
 
                     <p className="text-[11px] text-slate-600 bg-white/80 p-2 rounded-lg border border-slate-200">
-                      📦 Exact shipping cost will be calculated at checkout based on the total accumulated weight of all items in your cart.
+                      Exact shipping cost will be calculated at checkout based on the total accumulated weight of all items in your cart.
                     </p>
                   </div>
                 ) : (
@@ -726,7 +722,7 @@ export function ProductDetail({
             </div>
             <div className="flex items-center gap-2">
               <PhoneCall className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Agronomist Guidance: +91 98765 43210</span>
+              <span>Agronomist Guidance: +91 77780 28946</span>
             </div>
           </div>
         </div>

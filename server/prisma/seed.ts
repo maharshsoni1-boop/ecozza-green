@@ -81,7 +81,7 @@ async function main() {
       name: "Biochar Soil Enhancer",
       tagline: "A Carbon-Rich Soil Amendment for Healthier, Resilient Soil",
       shortDescription: "Improves soil structure, enhances water retention, and supports healthy plant growth. Ideal for home gardens, potted plants & urban gardening.",
-      description: `### Biochar Soil Enhancer — Carbon-Rich Soil Amendment
+      description: `### Biochar Soil Enhancer, Carbon-Rich Soil Amendment
 A carbon-rich, porous soil amendment that improves soil properties and creates a better growing environment for plants.
 
 #### Key Benefits:

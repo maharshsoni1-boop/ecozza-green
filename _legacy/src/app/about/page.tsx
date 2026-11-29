@@ -37,7 +37,7 @@ export default function AboutPage() {
               Ecozza Green was established with a singular agronomic focus: to combat the declining Soil Organic Carbon (SOC) levels in Indian agricultural and horticultural soils. In states like Gujarat, Rajasthan, Maharashtra, and across semi-arid belts, intense summer heat oxidizes raw organic compost within months, leaving soils compacted and water-deficient.
             </p>
             <p>
-              To solve this, Ecozza Green utilizes high-temperature, oxygen-depleted thermal carbonization to transform woody biomass into highly stable, microscopic honeycomb carbon granules. These granules do not wash away, blow in the wind, or rapidly decay—they stay in the soil, acting as a permanent physical sponge for water and nutrients.
+              To solve this, Ecozza Green utilizes high-temperature, oxygen-depleted thermal carbonization to transform woody biomass into highly stable, microscopic honeycomb carbon granules. These granules do not wash away, blow in the wind, or rapidly decay, they stay in the soil, acting as a permanent physical sponge for water and nutrients.
             </p>
           </div>
 

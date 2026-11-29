@@ -62,7 +62,7 @@ export default function WhyBiocharPage() {
               When clean woody biomass is heated in oxygen-depleted pyrolytic kilns at our Gujarat facility, volatile resins vaporize. What remains is a pure carbon skeleton perforated by millions of interconnected micro-pores (ranging from 10 nanometers to 50 micrometers).
             </p>
             <p className="text-xs text-[#58635B] leading-relaxed">
-              These pores generate strong capillary force. When you irrigate or when it rains, water is drawn into the internal matrix and held tightly against gravitational drainage—giving root hairs a steady reservoir between watering cycles.
+              These pores generate strong capillary force. When you irrigate or when it rains, water is drawn into the internal matrix and held tightly against gravitational drainage, giving root hairs a steady reservoir between watering cycles.
             </p>
           </div>
 

@@ -70,7 +70,7 @@ export default async function HomePage() {
 
               <p className="text-base sm:text-lg text-[#C4BCAC] max-w-xl leading-relaxed">
                 Granular biochar crafted to hold moisture up to 3x longer and lock nutrients directly into the active root zone. 
-                <span className="font-semibold text-white"> Not a fertilizer</span>—a permanent physical upgrade to your soil structure.
+                <span className="font-semibold text-white"> Not a fertilizer</span>, a permanent physical upgrade to your soil structure.
               </p>
 
               {/* Action Buttons */}
@@ -394,7 +394,7 @@ export default async function HomePage() {
                   "{r.comment}"
                 </p>
                 <div className="mt-4 pt-3 border-t border-[#EFEBE1] text-xs font-semibold text-[#121614]">
-                  — {r.reviewerName}
+                  ,  {r.reviewerName}
                 </div>
               </div>
             ))}

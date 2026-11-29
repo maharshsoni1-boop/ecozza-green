@@ -81,7 +81,7 @@ export default async function PolicyPage({ params }: PolicyPageProps) {
           <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <strong className="block font-bold">
-              [DRAFT POLICY PLACEHOLDER — PENDING LEGAL COUNSEL REVIEW]
+              [DRAFT POLICY PLACEHOLDER ,  PENDING LEGAL COUNSEL REVIEW]
             </strong>
             <p className="text-[11px] text-amber-800 leading-relaxed">
               This document represents standard e-commerce operating policy drafts for Ecozza Green. Final legal wording must be reviewed by the brand's legal advisors before commercial scale operations.

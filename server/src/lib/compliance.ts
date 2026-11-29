@@ -17,7 +17,7 @@ export const COMPLIANCE_CONFIG = {
   LAB_DATA_PENDING: "Awaiting lab data for current production batch",
 
   LEGAL_PLACEHOLDER_NOTICE:
-    "DRAFT POLICY — Subject to final legal review for Ecozza Green. For informational reference only.",
+    "DRAFT POLICY, Subject to final legal review for Ecozza Green. For informational reference only.",
 
   // Statutory product packaging guidelines
   PACKAGING_SCOOP_NOTE: "Standard scoop size: approx. 50 grams.",
