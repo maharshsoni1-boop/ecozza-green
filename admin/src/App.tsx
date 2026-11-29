@@ -118,6 +118,14 @@ export default function AdminApp() {
   })
   const [savingShipping, setSavingShipping] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
+
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToast({ message, type })
+    setTimeout(() => {
+      setToast((prev) => (prev?.message === message ? null : prev))
+    }, 3500)
+  }
 
   // Modals
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -264,8 +272,9 @@ export default function AdminApp() {
       })
       setSelectedOrder(null)
       loadData()
+      showToast('Order updated successfully!')
     } catch {
-      alert('Failed to update order status')
+      showToast('Failed to update order status', 'error')
     }
   }
 
@@ -354,8 +363,9 @@ export default function AdminApp() {
         stockQuantity: '100',
       })
       loadData()
+      showToast('Product added!')
     } catch (err: any) {
-      alert(err.message || 'Failed to create product')
+      showToast(err.message || 'Failed to create product', 'error')
     }
   }
 
@@ -376,8 +386,9 @@ export default function AdminApp() {
       if (!json.success) throw new Error(json.error)
       setEditingProduct(null)
       loadData()
+      showToast('Product updated!')
     } catch (err: any) {
-      alert(err.message || 'Failed to update product')
+      showToast(err.message || 'Failed to update product', 'error')
     }
   }
 
@@ -405,8 +416,9 @@ export default function AdminApp() {
       setAddVariantProductId(null)
       setNewVariant({ title: '', weightKg: '1', price: '349', stockQuantity: '50' })
       loadData()
+      showToast('Pack variant added!')
     } catch (err: any) {
-      alert(err.message || 'Failed to add pack variant')
+      showToast(err.message || 'Failed to add pack variant', 'error')
     }
   }
 
@@ -423,8 +435,9 @@ export default function AdminApp() {
       const json = await res.json()
       if (!json.success) throw new Error(json.error)
       loadData()
+      showToast('Inventory & price updated!')
     } catch (err: any) {
-      alert(err.message || 'Failed to update inventory')
+      showToast(err.message || 'Failed to update inventory', 'error')
     }
   }
 
@@ -432,6 +445,18 @@ export default function AdminApp() {
 
   return (
     <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+      {toast && (
+        <div
+          className={`fixed top-16 left-1/2 -translate-x-1/2 z-[100] flex items-center justify-center gap-2.5 min-w-[260px] px-6 py-3.5 rounded-2xl shadow-2xl border-2 text-sm font-bold animate-in fade-in slide-in-from-top-3 duration-200 ${
+            toast.type === 'success'
+              ? 'bg-emerald-900 text-white border-emerald-500'
+              : 'bg-red-700 text-white border-red-400'
+          }`}
+        >
+          <CheckCircle className="w-5 h-5 shrink-0" />
+          <span>{toast.message}</span>
+        </div>
+      )}
       {/* Top Navbar */}
       <header className="bg-slate-900 text-white h-16 border-b border-slate-800 px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -896,9 +921,9 @@ export default function AdminApp() {
                     })
                     const json = await res.json()
                     if (!json.success) throw new Error(json.error)
-                    alert('Delivery rates saved!')
+                    showToast('Delivery rates saved!')
                   } catch (err: any) {
-                    alert(err.message || 'Failed to save delivery rates')
+                    showToast(err.message || 'Failed to save delivery rates', 'error')
                   } finally {
                     setSavingShipping(false)
                   }
